@@ -81,11 +81,11 @@ mod samengestelde_constructies {
         return Ok(());
     }
 
-    /// Voorbeeld 2: Macht van een onderindex: een spatie sluit de onderindex af voor de "^".
+    /// Voorbeeld 2: Macht van een onderindex (genest, geen msubsup): de onderindex krijgt haakjes.
     #[test]
     fn voorbeeld_02() -> Result<()> {
         let expr = r#"<math><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup></math>"#;
-        test_braille("Dedicon", expr, r#"x_n ^2"#)?;
+        test_braille("Dedicon", expr, r#"(x_n)^2"#)?;
         return Ok(());
     }
 
@@ -253,24 +253,24 @@ mod samengestelde_constructies {
     #[test]
     fn voorbeeld_23() -> Result<()> {
         let expr = r#"<math display="inline"><mrow><mfrac><mn>8</mn><mrow><mfenced open="(" close=")"><mrow><mfrac><mn>3</mn><mi>a</mi></mfrac></mrow></mfenced></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>8</mn><mo>⋅</mo><mi>a</mi></mrow><mrow><mfrac><mn>3</mn><mi>a</mi></mfrac><mo>⋅</mo><mi>a</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>8</mn><mi>a</mi></mrow><mn>3</mn></mfrac><mo>=</mo><mfrac><mn>8</mn><mn>3</mn></mfrac><mi>a</mi><mo>=</mo><mn>2</mn><mfrac><mn>2</mn><mn>3</mn></mfrac><mi>a</mi></mrow></math>"#;
-        test_braille("Dedicon", expr, r#"8/(3/a) = (8 * a)/(3/a * a) = (8a)/3 = 8/3 a = 2 2/3 a"#)?;
+        test_braille("Dedicon", expr, r#"8/(3/a) = (8 * a)/(3/a * a) = 8a/3 = 8/3 a = 2 2/3 a"#)?;
         return Ok(());
     }
 
-    /// Voorbeeld 24: Breuk met haakjes in de teller, waarvan de teller zelf haakjes krijgt: alleen die haakjes.
+    /// Voorbeeld 24: Breuk in de teller van een breuk: die krijgt haakjes; een product in een teller (2x) niet.
     #[test]
     fn voorbeeld_24() -> Result<()> {
         let expr = r#"<math display="inline"><mrow><mfrac><mrow><mfenced open="(" close=")"><mfrac><mrow><mn>2</mn><mi>x</mi></mrow><mn>5</mn></mfrac></mfenced></mrow><mn>3</mn></mfrac><mo>=</mo><mfrac><mrow><mfrac><mrow><mn>2</mn><mi>x</mi></mrow><mn>5</mn></mfrac><mo>⋅</mo><mn>5</mn></mrow><mrow><mn>3</mn><mo>⋅</mo><mn>5</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi>x</mi></mrow><mrow><mn>15</mn></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mrow><mn>15</mn></mrow></mfrac><mi>x</mi></mrow></math>"#;
-        test_braille("Dedicon", expr, r#"((2x)/5)/3 = ((2x)/5 * 5)/(3 * 5) = (2x)/15 = 2/15 x"#)?;
+        test_braille("Dedicon", expr, r#"(2x/5)/3 = (2x/5 * 5)/(3 * 5) = 2x/15 = 2/15 x"#)?;
         return Ok(());
     }
 
-    /// Voorbeeld 25: Breuken met haakjes in teller en noemer: geen extra haakjes; producten tussen haakjes in een
-    /// teller of noemer krijgen ze wel.
+    /// Voorbeeld 25: Breuken met haakjes in teller en noemer: geen extra haakjes; een product in een noemer krijgt ze
+    /// wel, in een teller niet.
     #[test]
     fn voorbeeld_25() -> Result<()> {
         let expr = r#"<math display="inline"><mrow><mfrac><mrow><mfenced open="(" close=")"><mfrac><mi>n</mi><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></mfrac></mfenced></mrow><mrow><mfenced open="(" close=")"><mfrac><mn>1</mn><mrow><mi>n</mi><mo>+</mo><mn>2</mn></mrow></mfrac></mfenced></mrow></mfrac><mo>-</mo><mi>n</mi><mo>=</mo><mfrac><mrow><mfrac><mi>n</mi><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></mfrac><mo>⋅</mo><mfenced open="(" close=")"><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></mfenced><mfenced open="(" close=")"><mrow><mi>n</mi><mo>+</mo><mn>2</mn></mrow></mfenced></mrow><mrow><mfrac><mn>1</mn><mrow><mi>n</mi><mo>+</mo><mn>2</mn></mrow></mfrac><mo>⋅</mo><mfenced open="(" close=")"><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></mfenced><mfenced open="(" close=")"><mrow><mi>n</mi><mo>+</mo><mn>2</mn></mrow></mfenced></mrow></mfrac><mo>-</mo><mi>n</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mfenced open="(" close=")"><mrow><mi>n</mi><mo>+</mo><mn>2</mn></mrow></mfenced></mrow><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></mfrac><mo>-</mo><mfrac><mrow><mi>n</mi><mfenced open="(" close=")"><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></mfenced></mrow><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>n</mi><mfenced open="(" close=")"><mrow><mi>n</mi><mo>+</mo><mn>2</mn></mrow></mfenced><mo>-</mo><mi>n</mi><mfenced open="(" close=")"><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></mfenced></mrow><mrow><mi>n</mi><mo>-</mo><mn>2</mn></mrow></mfrac></mrow></math>"#;
-        test_braille("Dedicon", expr, r#"(n/(n - 2))/(1/(n + 2)) - n = (n/(n - 2) * (n - 2)(n + 2))/(1/(n + 2) * (n - 2)(n + 2)) - n = (n(n + 2))/(n - 2) - (n(n - 2))/(n - 2) = (n(n + 2) - n(n - 2))/(n - 2)"#)?;
+        test_braille("Dedicon", expr, r#"(n/(n - 2))/(1/(n + 2)) - n = (n/(n - 2) * (n - 2)(n + 2))/(1/(n + 2) * (n - 2)(n + 2)) - n = n(n + 2)/(n - 2) - n(n - 2)/(n - 2) = (n(n + 2) - n(n - 2))/(n - 2)"#)?;
         return Ok(());
     }
 
@@ -998,18 +998,15 @@ mod breuken {
     }
 
     /// Voorbeeld 7: Haakjes in de noemer: de hele noemer krijgt haakjes eromheen. De teller xy (twee mi's,
-    /// onzichtbare vermenigvuldiging) krijgt ook haakjes.
-    /// NOTE: needs discussion: voorbeeld 8 means the same (an invisible multiplication in the numerator),
-    /// but with xy in one mi the numerator gets no parentheses.
+    /// onzichtbare vermenigvuldiging) krijgt geen haakjes (Dedicon: "3x/2"), dezelfde notatie als voorbeeld 8.
     #[test]
     fn voorbeeld_07() -> Result<()> {
         let expr = r#"<math><mfrac><mrow><mi>x</mi><mi>y</mi></mrow><mrow><mi>x</mi><mrow><mo>(</mo><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><mo>)</mo></mrow></mrow></mfrac></math>"#;
-        test_braille("Dedicon", expr, r#"(xy)/(x(x + y))"#)?;
+        test_braille("Dedicon", expr, r#"xy/(x(x + y))"#)?;
         return Ok(());
     }
 
     /// Voorbeeld 8: Als voorbeeld 7, maar met xy in één mi in de teller: de teller krijgt geen haakjes.
-    /// NOTE: needs discussion, see voorbeeld 7.
     #[test]
     fn voorbeeld_08() -> Result<()> {
         let expr = r#"<math><mfrac><mi>xy</mi><mrow><mi>x</mi><mrow><mo>(</mo><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><mo>)</mo></mrow></mrow></mfrac></math>"#;
@@ -1017,12 +1014,11 @@ mod breuken {
         return Ok(());
     }
 
-    /// Voorbeeld 9: Teller met een getal en een variabele (onzichtbare vermenigvuldiging): de teller krijgt haakjes.
-    /// NOTE: needs discussion, see voorbeeld 7.
+    /// Voorbeeld 9: Teller met een getal en een variabele (onzichtbare vermenigvuldiging): geen haakjes (Dedicon).
     #[test]
     fn voorbeeld_09() -> Result<()> {
         let expr = r#"<math><mfrac><mrow><mn>3</mn><mi>x</mi></mrow><mn>2</mn></mfrac></math>"#;
-        test_braille("Dedicon", expr, r#"(3x)/2"#)?;
+        test_braille("Dedicon", expr, r#"3x/2"#)?;
         return Ok(());
     }
 
@@ -1032,6 +1028,14 @@ mod breuken {
     fn voorbeeld_10() -> Result<()> {
         let expr = r#"<math><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo>|</mo><mi>x</mi><mo>|</mo></mrow></math>"#;
         test_braille("Dedicon", expr, r#"1/2 |x|"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 11: Breuk als argument van een functie: altijd haakjes, zonder spatie na de functienaam.
+    #[test]
+    fn voorbeeld_11() -> Result<()> {
+        let expr = r#"<math><mi>sin</mi><mo>&#x2061;</mo><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mi>c</mi></mfrac></math>"#;
+        test_braille("Dedicon", expr, r#"sin((a + b)/c)"#)?;
         return Ok(());
     }
 }
@@ -1306,6 +1310,46 @@ mod mmultiscripts {
     fn voorbeeld_09() -> Result<()> {
         let expr = r#"<math><mmultiscripts><mi>X</mi><mprescripts/><mn>2</mn><mn>3</mn></mmultiscripts></math>"#;
         test_braille("Dedicon", expr, r#"_2 ^3 X"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 10: Tensor met twee paren indices: eerst alle onderindices, dan alle bovenindices.
+    #[test]
+    fn voorbeeld_10() -> Result<()> {
+        let expr = r#"<math><mmultiscripts><mi>R</mi><mi>i</mi><mi>j</mi><mi>k</mi><mi>l</mi></mmultiscripts></math>"#;
+        test_braille("Dedicon", expr, r#"R_ik ^jl"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 11: Tensor met een index van meer dan één teken: die index krijgt haakjes.
+    #[test]
+    fn voorbeeld_11() -> Result<()> {
+        let expr = r#"<math><mmultiscripts><mi>R</mi><mi>i</mi><mi>j</mi><mi>uv</mi><mi>l</mi><mi>k</mi><mi>m</mi></mmultiscripts></math>"#;
+        test_braille("Dedicon", expr, r#"R_i(uv)k ^jlm"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 12: Ion met de lading een kolom na de index (msub en msup zonder grondtal): lege plekken vallen weg.
+    #[test]
+    fn voorbeeld_12() -> Result<()> {
+        let expr = r#"<math><msub><mi>CO</mi><mn>3</mn></msub><msup><mrow/><mrow><mn>2</mn><mo>-</mo></mrow></msup></math>"#;
+        test_braille("Dedicon", expr, r#"CO_3 ^(2-)"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 13: Tensor met alleen lege bovenindices: de rij bovenindices valt weg.
+    #[test]
+    fn voorbeeld_13() -> Result<()> {
+        let expr = r#"<math><mmultiscripts><mi>R</mi><mi>i</mi><none/><mi>k</mi><none/></mmultiscripts></math>"#;
+        test_braille("Dedicon", expr, r#"R_ik"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 14: Twee paren indices vóór het grondtal: dezelfde notatie, met een spatie voor het grondtal.
+    #[test]
+    fn voorbeeld_14() -> Result<()> {
+        let expr = r#"<math><mmultiscripts><mi>R</mi><mi>i</mi><mi>j</mi><mprescripts/><mi>k</mi><mi>l</mi><mi>m</mi><mi>n</mi></mmultiscripts></math>"#;
+        test_braille("Dedicon", expr, r#"_km ^ln R_i ^j"#)?;
         return Ok(());
     }
 }
@@ -1896,6 +1940,14 @@ mod invulvelden {
     fn mtext_ellips_links() -> Result<()> {
         let expr = r#"<math><mrow><mtext>…</mtext><mo>+</mo><mn>2</mn><mo>=</mo><mn>5</mn></mrow></math>"#;
         test_braille("Dedicon", expr, r#"... + 2 = 5"#)?;
+        return Ok(());
+    }
+
+    /// Invulveld in een mo, direct voor een eenheid in een mtext (scheikundeboek): het invulveld zelf krijgt geen spaties, de eenheid wel.
+    #[test]
+    fn mo_voor_eenheid() -> Result<()> {
+        let expr = r#"<math><mrow><mn>35,4</mn><mtext>L</mtext><mo>=</mo><mo>...</mo><msup><mtext>m</mtext><mn>3</mn></msup></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"35,4 L = ... m^3"#)?;
         return Ok(());
     }
 }

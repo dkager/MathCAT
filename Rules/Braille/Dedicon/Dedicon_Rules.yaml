@@ -26,6 +26,26 @@
           if: "@data-following-space-width >= 0.7"
           then: [t: "𝐰"]
 
+# Dedicon rule for an index in a row of indices (mmultiscripts with more than one pair of scripts, see there):
+#   an index of a single character is written as is, any other index gets parentheses ("R_i(uv)k ^jl"),
+#   and an empty place is left out: "R_i ^j", also for a chemical ion as "O, 3, none, none, -": "NO_3 ^-"
+# NOTE: leaving out empty places loses the order of the columns ("R_i ^j" can be read as "R^j_i"); fine for chemistry,
+#   not for tensors, but those hardly occur. Dedicon has no notation for this yet.
+-
+  name: tensor-index
+  tag: "!*"
+  match: "parent::m:mmultiscripts and $TensorIndex"    # math itself is matched before its variables exist
+  replace:
+  - with:
+      variables: [TensorIndex: "false()"]
+      replace:
+      - test:
+        - if: "self::m:none"
+          then: []
+        - else_if: "(IsNode(., 'leaf') and string-length(.) = 1) or IsBracketed(., '', '')"
+          then: [x: "."]
+          else: [t: "(", x: ".", t: ")"]
+
 # Dedicon rule for square roots: "sqrt(" root ")", always with parentheses (since 2016): "sqrt(25)", "2sqrt(25)"
 # Same as the msqrt rule in ../ASCIIMath/ASCIIMath_Rules.yaml
 -
@@ -61,7 +81,7 @@
 # - There is a space before and after a fraction: "2 1/2", "1/3 x^3"
 #   Not after a unary minus: "-1/2" has the same value whether it is read as -(1/2) or (-1)/2
 #   After an operand (not an operator or the limits of a large operator) the space is always kept, also when the
-#   fraction starts with a bracket: "2 (a + b)/c", "sin (a + b)/c", "|x| 1/2"
+#   fraction starts with a bracket: "2 (a + b)/c", "|x| 1/2"
 #   These are removable spaces (𝐖): Dedicon_cleanup in src/braille.rs removes them next to brackets and punctuation,
 #   "(dK/dq)", "sqrt(1/9)", "C(1 1/2, 3)", "lim{x --> 0}1/x", and at the start and end of the expression
 #   Before an opening bracket the space is kept, so the bracket does not seem to belong to the denominator:
@@ -71,6 +91,9 @@
 #   inside a script, root, etc. the other children are not neighbours ("sqrt(1/2)(x)")
 # - Only the part that needs parentheses gets them: "(-5 + 3)/11", "21/(3sqrt(2))", "(4 + 2)/(4 - 2)";
 #   a part that is already bracketed (by any pair of fences, as for scripts) gets no extra ones: "(3/x)/5", "8/(3/a)"
+# - A numerator that is a product with invisible times needs none, it means the same either way: "3x/2", "-3x/2",
+#   "x(x + 1)/2" (Dedicon); unless there is a space outside brackets in it: "(a^2 b)/3", "(d^2 f)/dx^2".
+#   A product in the denominator does get them, "x/yz" could be read as (x/y)z: "x/(yz)", "3x/(2z)"
 # - Simple parts need no parentheses: a variable, a number, a negative number or variable ("-5/11"),
 #   a text, such as a unit ("50 km/u", "5 m/s^2"), also with spaces in it ("aantal jongens/totaal"),
 #   a root (it has its own parentheses: "7/sqrt(6)", "7/root_3(6)"), a sub- or superscript
@@ -94,25 +117,41 @@
   - SimpleDenominator: "*[2][self::m:mi or self::m:mn or self::m:mtext or self::m:msub or self::m:msup or self::m:msubsup or (self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or self::m:msqrt or self::m:mroot or
                              (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='\u2212')] and *[2][self::m:mn or self::m:mi]) or
                              (self::m:mrow and count(*)=3 and *[1]='d' and *[2]='\u2062' and *[3][self::m:mi])]"
+  # a numerator that is a product with invisible times, also after a unary minus ("3x/2", "-3x/2", "2sqrt(3)/3"),
+  #   without a space outside brackets: a script only as the last factor ("(a^2 b)/3"), no token with a space ("(1 kg)/m^3")
+  - Product: "*[1][self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='−')]]/*[2] | *[1]"
+  - ProductNumerator: "$Product[self::m:mrow and count(*) >= 3 and not(m:mo[not(.='⁢')]) and
+                                not(*[not(self::m:mo)][not(((self::m:mi or self::m:mn) and not(contains(translate(., ' ', ' '), ' '))) or
+                                                          self::m:msqrt or self::m:mroot or
+                                                          ((self::m:msub or self::m:msup or self::m:msubsup or (self::m:mmultiscripts and count(*)=3 and not(m:mprescripts))) and
+                                                           not(following-sibling::*)) or
+                                                          (self::m:mrow and IsBracketed(., '', '')) or
+                                                          (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='−')] and *[2][self::m:mn or self::m:mi] and
+                                                           not(preceding-sibling::*)))])]"    # a negative first factor: "-3x/2"
+  - NumeratorEnd: "($ProductNumerator/*[last()] | *[1])[last()]"    # the last factor of a product, else the numerator
   # a numerator that ends on a script that is not ended yet (not by parentheses and not a prime)
-  - OpenScriptNumerator: "*[1][(self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or
+  - OpenScriptNumerator: "$NumeratorEnd[(self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or
                                ((self::m:msub or self::m:msup or self::m:msubsup) and not(self::m:msup and *[2][translate(., \"'\u2032\u2033\u2034\u2057\u00b0\", '')='']) and
                                 *[last()][IsNode(., 'leaf') or (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='\u2212' or .='\u2013')] and *[2][IsNode(., 'leaf')]) or (self::m:mrow and not(*[not(IsNode(., 'leaf'))]) and not(m:mo[not(.='\u2062' or .='\u2063')]))])]"
   - Before: "ancestor-or-self::*[preceding-sibling::*][1]"   # nearest element (this one or a row around it) with something before it
   - After: "ancestor-or-self::*[following-sibling::*][1]"    # nearest element (this one or a row around it) with something after it
+  # the whole argument of a function: "log(a/b)", not of a limit ("lim{x --> 0}1/x", see the large-op-limits rule)
+  - FunctionArgument: "preceding-sibling::*[1][self::m:mo and .='⁡'] and preceding-sibling::*[2][not(self::m:munder or self::m:mover or self::m:munderover)]"
   replace:
   - test:
-    - if: "not(ancestor::*[not(self::m:mrow)][count(. | $Before/descendant::*) = count($Before/descendant::*)]) and
+    - if: "$FunctionArgument"
+      then: [t: "𝐖("]    # cleanup removes the space before the bracket
+    - else_if: "not(ancestor::*[not(self::m:mrow)][count(. | $Before/descendant::*) = count($Before/descendant::*)]) and
            $Before/preceding-sibling::*[1][self::m:mo and (.='-' or .='−' or .='–') and not(preceding-sibling::*) and
              not(parent::m:mrow/preceding-sibling::*[1][self::m:mo and (.='%' or .='‰')])]"
       then: [t: ""]    # no space after a unary minus
     - else_if: "not(ancestor::*[not(self::m:mrow)][count(. | $Before/descendant::*) = count($Before/descendant::*)]) and
                 $Before/preceding-sibling::*[not(self::m:mo and (.='⁢' or .='⁡'))][1]
                   [not(self::m:mo) and not(*[1][IsInDefinition(., 'Braille', 'MovableLimitsLargeOps') or @movablelimits='true'])]"
-      then: [t: "𝐰"]    # an operand before it: the space is kept, also before a bracket ("sin (a + b)/c")
+      then: [t: "𝐰"]    # an operand before it: the space is kept, also before a bracket ("2 (a + b)/c")
       else: [t: "𝐖"]
   - test:
-      if: "($SimpleNumerator and not($OpenScriptNumerator)) or *[1][self::m:mrow and IsBracketed(., '', '')]"
+      if: "(($SimpleNumerator or $ProductNumerator) and not($OpenScriptNumerator)) or *[1][self::m:mrow and IsBracketed(., '', '')]"
       then: [x: "*[1]"]
       else: [t: "(", x: "*[1]", t: ")"]
   - t: "/"
@@ -120,6 +159,9 @@
       if: "$SimpleDenominator or *[2][self::m:mrow and IsBracketed(., '', '')]"
       then: [x: "*[2]"]
       else: [t: "(", x: "*[2]", t: ")"]
+  - test:
+      if: "$FunctionArgument"
+      then: [t: ")"]
   - test:
       if: "(count($After | .) = 1 or $After[self::m:mrow]) and $After[parent::m:mrow or parent::m:math] and
            not(ancestor::*[not(self::m:mrow)][count(. | $After/descendant::*) = count($After/descendant::*)]) and
@@ -179,6 +221,7 @@
   variables:
   - MatchingWhitespace: "false()"    # used by the whitespace rule
   - ScriptBeforeSlash: "false()"     # used by the script-before-slash rule
+  - TensorIndex: "false()"           # used by the tensor-index rule
   replace: [x: "*"]
 
 -
@@ -262,10 +305,7 @@
 #   while the logarithm examples write "log x" WITH a space. For now we chose a space after every function
 #   name ("sin x"); the expected output of that test was changed accordingly.
 #   To be confirmed with Dedicon (see tests/braille/Dedicon/website.rs, differentieren_en_integreren::integreren_voorbeeld_02).
-# DISCUSSION: a fraction as argument is written without brackets: "^g log a/b", following the formula on the
-#   Dedicon page. That is ambiguous (it can also be read as (^g log a)/b); the linear notation on that page
-#   writes "^g log(a/b)". Should such an argument always get brackets?
-#   (see tests/braille/Dedicon/website.rs, logaritmen::voorbeeld_06)
+# A fraction as the whole argument always gets brackets (Dedicon): "^g log(a/b)", "sin((a + b)/c)" (see the mfrac rule)
 # Dedicon rule: a function name that is itself a script (not the base) of msub/msup/msubsup/mmultiscripts gets no
 #   spaces, also when it is the only child of an mrow there: "I_max", "v_max ^2"
 #   It is not a function there, but a label; any number of scripts in mmultiscripts is fine.
@@ -436,10 +476,9 @@
 #   or tokens joined only by invisible times/separator ("a_mn", "a_11");
 #   anything else is compound and gets parentheses: "5^(2 + 2)", "x_(n + 1)", "e^(x_1)", "9^(1/2)"
 # - With both a sub- and a superscript, a space ends the subscript before the "^": "A_1 ^2"
-#   (also when the base of a superscript is itself a subscript, as some authors write x_n ^2)
 #   A subscript in parentheses is already ended: "x_(n + 1)^2"
 # - A base that is itself a superscript (msup/msubsup/mmultiscripts), a fraction or an unbracketed group gets parentheses:
-#   "(5^2)^x"; a subscript as base gets no parentheses but a space before the "^" (see above)
+#   "(5^2)^x"; so does a subscript as base of a superscript (nested instead of msubsup): "(x_n)^2"
 -
   name: default
   tag: [msub, msup, msubsup]
@@ -453,13 +492,11 @@
               $After/following-sibling::*[not(self::m:mo and (.='⁢' or .='⁡'))][1][not(self::m:mo)]"
   replace:
   - test:
-      if: "*[1][self::m:msup or self::m:msubsup or self::m:mmultiscripts or self::m:mfrac or (self::m:mrow and not(IsBracketed(., '', '')))]"
+      if: "*[1][self::m:msup or self::m:msubsup or self::m:mmultiscripts or self::m:mfrac or (self::m:msub and parent::m:msup) or (self::m:mrow and not(IsBracketed(., '', '')))]"
       then: [t: "(", x: "*[1]", t: ")"]
       else: [x: "*[1]"]
   - test:
-    - if: "self::m:msup and *[1][self::m:msub and *[2][IsNode(., 'leaf') or (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='−' or .='–')] and *[2][IsNode(., 'leaf')]) or (self::m:mrow and not(*[not(IsNode(., 'leaf'))]) and not(m:mo[not(.='⁢' or .='⁣')]))]]"
-      then: [t: "𝐰^"]
-    - else_if: "self::m:msup"
+    - if: "self::m:msup"
       then: [t: "^"]
       else: [t: "_"]
   - test:
@@ -554,8 +591,10 @@
 # Scripts after the base are written as for msub/msup/msubsup: "_" sub, then (after a space) "^" sup
 # Simple scripts are written as is, compound scripts get parentheses (same tests as the script rule above),
 #   and so does a compound base: "(a + b)_2"
-# Structure follows the mmultiscripts rule in ../ASCIIMath/ASCIIMath_Rules.yaml, including the variables;
-#   only the first pair of pre- and postscripts is formatted, further pairs are written out as is (as in ASCIIMath)
+# More than one pair (as in a tensor): first all subscripts, then all superscripts, each row as one script, so the
+#   rows are ended by a space as above: "R_ik ^jl", "_km ^ln R_i ^j" (see the tensor-index rule for each index);
+#   a row with only empty places is left out
+# Structure follows the mmultiscripts rule in ../ASCIIMath/ASCIIMath_Rules.yaml, including the variables
 -
   name: default
   tag: mmultiscripts
@@ -565,9 +604,33 @@
   - Prescripts: "m:mprescripts/following-sibling::*"
   - NumChildren: "count(*)"       # need to stash this since the count is wrong inside '*[...]' below
   - Postscripts: "*[position()>1 and position() < (last() + ($NumChildren mod 2) -count($Prescripts))]"
+  - PreSubs: "$Prescripts[position() mod 2 = 1]"
+  - PreSups: "$Prescripts[position() mod 2 = 0]"
+  - PostSubs: "$Postscripts[position() mod 2 = 1]"
+  - PostSups: "$Postscripts[position() mod 2 = 0]"
   replace:
   - test:
-      if: "$Prescripts"
+    - if: "count($Prescripts) > 2"
+      then:
+      - test:
+          if: "$PreSubs[not(self::m:none)]"
+          then:
+          - t: "_"
+          - with:
+              variables: [TensorIndex: "true()"]
+              replace: [x: "$PreSubs"]
+      - test:
+          if: "$PreSubs[not(self::m:none)] and $PreSups[not(self::m:none)]"
+          then: [t: "𝐰"]
+      - test:
+          if: "$PreSups[not(self::m:none)]"
+          then:
+          - t: "^"
+          - with:
+              variables: [TensorIndex: "true()"]
+              replace: [x: "$PreSups"]
+      - t: "𝐰"    # a space ends the prescripts
+    - else_if: "$Prescripts"
       then:
       - test:
           if: "not($Prescripts[1][self::m:none])"
@@ -593,16 +656,33 @@
             - else_if: "$Prescripts[2][IsBracketed(., '', '')]"
               then: [x: "$Prescripts[2]"]    # already bracketed
               else: [t: "(", x: "$Prescripts[2]", t: ")"]
-      - test:
-          if: "count($Prescripts) > 2"   # give up and just write them out so at least the content is there
-          then: [x: "$Prescripts[position() > 2]"]
       - t: "𝐰"    # a space ends the prescript: "^10 log"
   - test:
       if: "*[1][self::m:msup or self::m:msubsup or self::m:mmultiscripts or self::m:mfrac or (self::m:mrow and not(IsBracketed(., '', '')))]"
       then: [t: "(", x: "*[1]", t: ")"]
       else: [x: "*[1]"]
   - test:
-      if: "$Postscripts"
+    - if: "count($Postscripts) > 2"
+      then:
+      - test:
+          if: "$PostSubs[not(self::m:none)]"
+          then:
+          - t: "_"
+          - with:
+              variables: [TensorIndex: "true()"]
+              replace: [x: "$PostSubs"]
+      - test:
+          if: "$PostSubs[not(self::m:none)] and $PostSups[not(self::m:none)]"
+          then: [t: "𝐰"]
+      - test:
+          if: "$PostSups[not(self::m:none)]"
+          then:
+          - t: "^"
+          - with:
+              variables: [TensorIndex: "true()"]
+              replace: [x: "$PostSups"]
+      - t: "𝐖"    # end the script; cleanup removes it where not needed
+    - else_if: "$Postscripts"
       then:
       - test:
           if: "not($Postscripts[1][self::m:none])"
@@ -628,9 +708,6 @@
             - else_if: "$Postscripts[2][IsBracketed(., '', '')]"
               then: [x: "$Postscripts[2]"]    # already bracketed
               else: [t: "(", x: "$Postscripts[2]", t: ")"]
-      - test:
-          if: "count($Postscripts) > 2"   # give up and just write them out so at least the content is there
-          then: [x: "$Postscripts[position() > 2]"]
       - t: "𝐖"    # end the script; cleanup removes it where not needed
 
 # Dedicon rule for enclosures (menclose: box, circle, strike-outs, radical, top, ...): only the content is written

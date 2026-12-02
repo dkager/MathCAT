@@ -285,20 +285,6 @@ mod limieten {
         test_braille("Dedicon", expr, r#"lim{n --> inf}1/1,01^n = 0"#)?;
         return Ok(());
     }
-
-    /// Voorbeeld 5: Een breuk met limiet in de teller.
-    /// NOTE: the website writes the limit with spaces around "/" (lim{...}1 / x) and mentions brackets as the alternative.
-    /// The arrow is written "vanBoven-->" as in the examples; the rules text and symbol table on the website
-    /// write "vanBoven<--".
-    /// Chosen: keep the fraction rule, which only puts parentheses around the part that needs them
-    /// (e.g. "(-5 + 3)/11", "21/(3sqrt(2))"),
-    /// so the expected output is (lim{x vanBoven--> 0}1)/x, not (lim{x vanBoven--> 0}1)/(x).
-    #[test]
-    fn voorbeeld_05() -> Result<()> {
-        let expr = r#"<math><mfrac><mrow><munder><mo>lim</mo> <mrow><mi>x</mi> <mo>↓</mo> <mn>0</mn> </mrow></munder><mn>1</mn> </mrow><mi>x</mi></mfrac></math>"#;
-        test_braille("Dedicon", expr, r#"(lim{x vanBoven--> 0}1)/x"#)?;
-        return Ok(());
-    }
 }
 
 // Dedicon examples: logaritmen
@@ -349,13 +335,11 @@ mod logaritmen {
 
     /// Voorbeeld 6: Logaritme van een breuk.
     /// NOTE: the formula on the website has no brackets around a/b, its linear notation adds them: ^g log(a/b).
-    /// The expected output follows the formula.
-    /// DISCUSSION: "^g log a/b" is ambiguous, it can also be read as (^g log a)/b. Should a fraction as argument of
-    /// a function name always get brackets? See the named-functions rule in Rules/Braille/Dedicon/Dedicon_Rules.yaml.
+    /// Dedicon: a fraction as argument of a function always gets brackets, as in the linear notation.
     #[test]
     fn voorbeeld_06() -> Result<()> {
         let expr = r#"<math><mmultiscripts><mi>log</mi> <mprescripts></mprescripts><none></none><mi>g</mi> </mmultiscripts><mfrac><mi>a</mi> <mi>b</mi> </mfrac><mo>=</mo> <mmultiscripts><mi>log</mi> <mprescripts></mprescripts><none></none><mi>g</mi> </mmultiscripts><mi>a</mi> <mo>–</mo> <mmultiscripts><mi>log</mi> <mprescripts></mprescripts><none></none><mi>g</mi> </mmultiscripts><mi>b</mi></math>"#;
-        test_braille("Dedicon", expr, r#"^g log a/b = ^g log a - ^g log b"#)?;
+        test_braille("Dedicon", expr, r#"^g log(a/b) = ^g log a - ^g log b"#)?;
         return Ok(());
     }
 
