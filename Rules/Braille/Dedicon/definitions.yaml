@@ -24,6 +24,16 @@
     "∣", "∥", "⊥",
   }
 
+# Relations (a subset of AddSpacing): at the start of a formula, when the left side is in the text before it, they
+# get a space after them, as "=" does: "= 1,221", "< 20 grC", "=ong 0 u", "--> 436^162" (see the mo rule in Dedicon_Rules.yaml).
+# Not for other operators: "-3" at the start can be a number or a step "subtract 3" ("*1000" stays as it is)
+- Relations: {
+    "<", ">", "≤", "≥", "≮", "≯", "≠", "≈", "≉", "≙", "≅", "≡", "∝",
+    "→", "↔", "←", "⇐", "⇒", "⇔", "⟵", "⟶", "⟷", "⟸", "⟹", "⟺",
+    "∈", "∉", "⊂", "⊄", "⊆", "⊈", "⊃", "⊅", "⊇", "⊉",
+    "∣", "∥", "⊥",
+  }
+
 # Function names that are separated by a space from their argument (see the named-functions rule in Dedicon_Rules.yaml)
 # Based on FunctionNames in ../ASCIIMath/definitions.yaml, without the ASCIIMath-only keywords
 # (lambda, Lambda, and, or, if, abs, norm, floor, ceil) and without lim and Lim: Dedicon writes "lim{...}u_n" without a space

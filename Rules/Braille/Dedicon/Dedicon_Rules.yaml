@@ -240,6 +240,8 @@
 # - AlwaysSpacing operators ("=") always get a space before and after them
 # - AddSpacing operators get a space before and after them
 #   Only for binary use (something on both sides), so a leading minus as in "-x" stays attached
+# - Relations (see definitions.yaml) at the start of a formula, or of a row, get a space after them, as "=" does:
+#   "< 20 grC", "=ong 0 u", "--> 436^162"; not as the base of a script or label ("A-->^f B")
 #   Exception: after a percent sign MathCAT reads "100 % - 7 %" as 100 % (-7) %, so the minus is the first child
 #   of a row after the "%"; it is binary all the same: "100% - 7%"
 # - Division signs (DivisionSlash) become "/" without spaces ("54/9"); a sub- or superscript before it gets
@@ -261,7 +263,9 @@
     - else_if: "IsInDefinition(., 'Braille', 'AddSpacing') and following-sibling::* and
                 (preceding-sibling::* or parent::m:mrow/preceding-sibling::*[1][self::m:mo and (.='%' or .='‰')])"
       then: [t: "𝐰", x: "text()", t: "𝐰"]
-    - else_if: "IsInDefinition(., 'Braille', 'SpaceAfter')"
+    - else_if: "IsInDefinition(., 'Braille', 'SpaceAfter') or
+                (IsInDefinition(., 'Braille', 'Relations') and following-sibling::* and not(preceding-sibling::*) and
+                 (parent::m:mrow or parent::m:math))"
       then: [x: "text()", t: "𝐰"]
     - else_if: ".='\u2062' and preceding-sibling::*[1][self::m:mi] and not(preceding-sibling::*[2]) and
                 parent::m:mrow/preceding-sibling::*[1][self::m:mo and IsInDefinition(., 'Braille', 'Quantifiers')]"
@@ -594,6 +598,9 @@
 # More than one pair (as in a tensor): first all subscripts, then all superscripts, each row as one script, so the
 #   rows are ended by a space as above: "R_ik ^jl", "_km ^ln R_i ^j" (see the tensor-index rule for each index);
 #   a row with only empty places is left out
+# Prescripts after an operand get a space before them, else they read as its script: "2 ^4 He", "2 * 5 ^3 log(x)";
+#   not if the base is an operator: canonicalize makes a script without a base before it ("10<msup><mrow/>3</msup> =")
+#   a prescript of the next element, "10^3 = 1000"
 # Structure follows the mmultiscripts rule in ../ASCIIMath/ASCIIMath_Rules.yaml, including the variables
 -
   name: default
@@ -608,7 +615,12 @@
   - PreSups: "$Prescripts[position() mod 2 = 0]"
   - PostSubs: "$Postscripts[position() mod 2 = 1]"
   - PostSups: "$Postscripts[position() mod 2 = 0]"
+  - Before: "ancestor-or-self::*[preceding-sibling::*][1]"   # nearest element (this one or a row around it) with something before it
   replace:
+  - test:
+      if: "$Prescripts and not(*[1][self::m:mo]) and not(ancestor::*[not(self::m:mrow)][count(. | $Before/descendant::*) = count($Before/descendant::*)]) and
+           $Before/preceding-sibling::*[not(self::m:mo and (.='⁢' or .='⁡'))][1][not(self::m:mo)]"
+      then: [t: "𝐰"]    # an operand before it
   - test:
     - if: "count($Prescripts) > 2"
       then:

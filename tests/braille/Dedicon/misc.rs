@@ -1352,6 +1352,14 @@ mod mmultiscripts {
         test_braille("Dedicon", expr, r#"_km ^ln R_i ^j"#)?;
         return Ok(());
     }
+
+    /// Voorbeeld 15: Indices vóór het grondtal direct na een getal: een spatie ervoor, anders lijkt het een macht van het getal.
+    #[test]
+    fn voorbeeld_15() -> Result<()> {
+        let expr = r#"<math><mn>2</mn><mmultiscripts><mi>He</mi><mprescripts/><none/><mn>4</mn></mmultiscripts></math>"#;
+        test_braille("Dedicon", expr, r#"2 ^4 He"#)?;
+        return Ok(());
+    }
 }
 
 // Dedicon examples: functienaam als index
@@ -1584,6 +1592,14 @@ mod relatietekens {
     fn voorbeeld_10() -> Result<()> {
         let expr = r#"<math><mrow><mn>3</mn><mo>∣</mo><mn>12</mn></mrow></math>"#;
         test_braille("Dedicon", expr, r#"3 | 12"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 11: Relatieteken aan het begin (linkerlid staat in de tekst, scheikundeboek): een spatie erna, net als bij "=".
+    #[test]
+    fn voorbeeld_11() -> Result<()> {
+        let expr = r#"<math><mo>&lt;</mo><mn>20</mn><mo>°</mo><mi>C</mi></math>"#;
+        test_braille("Dedicon", expr, r#"< 20 grC"#)?;
         return Ok(());
     }
 }
