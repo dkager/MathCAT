@@ -145,6 +145,14 @@ mod eenheid_in_mtext {
         test_braille("Dedicon", expr, r#"3 cm^3"#)?;
         return Ok(());
     }
+
+    /// Twee eenheden in een mtext, de tweede met een negatieve macht (scheikundeboek). Voor elke mtext komt een spatie.
+    #[test]
+    fn twee_eenheden_met_macht() -> Result<()> {
+        let expr = r#"<math><mrow><mn>2,016</mn><mtext>g</mtext><msup><mtext>mol</mtext><mrow><mo>-</mo><mn>1</mn></mrow></msup></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"2,016 g mol^-1"#)?;
+        return Ok(());
+    }
 }
 
 /// Spatie aan het eind van de mn voor een eenheid in een mtext.
