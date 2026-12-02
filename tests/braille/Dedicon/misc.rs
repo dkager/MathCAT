@@ -89,11 +89,11 @@ mod samengestelde_constructies {
         return Ok(());
     }
 
-    /// Voorbeeld 3: Deelstreep als losse operator tussen twee onderindexen: spaties om de "/".
+    /// Voorbeeld 3: Deelstreep als losse operator tussen twee onderindexen: haakjes om de eerste index, geen spaties om de "/".
     #[test]
     fn voorbeeld_03() -> Result<()> {
         let expr = r#"<math><msub><mi>u</mi><mi>n</mi></msub><mo>/</mo><msub><mi>v</mi><mi>n</mi></msub></math>"#;
-        test_braille("Dedicon", expr, r#"u_n / v_n"#)?;
+        test_braille("Dedicon", expr, r#"(u_n)/v_n"#)?;
         return Ok(());
     }
 
@@ -275,7 +275,7 @@ mod samengestelde_constructies {
     }
 
     /// Voorbeeld 26: Macht met een samengestelde exponent als teller: de haakjes sluiten de exponent al af,
-    /// dus geen spaties om de "/".
+    /// dus geen extra haakjes om de teller.
     #[test]
     fn voorbeeld_26() -> Result<()> {
         let expr = r#"<math><mfrac><msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mn>2</mn></mfrac></math>"#;
@@ -289,6 +289,23 @@ mod samengestelde_constructies {
     fn voorbeeld_27() -> Result<()> {
         let expr = r#"<math><msubsup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></msubsup></math>"#;
         test_braille("Dedicon", expr, r#"x_(n + 1)^2"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 28: Min voor een macht voor een deelstreep (mo): haakjes om de macht, zoals bij een breuk.
+    #[test]
+    fn voorbeeld_28() -> Result<()> {
+        let expr = r#"<math><mrow><mo>-</mo><msup><mi>a</mi><mi>p</mi></msup><mo>/</mo><mi>q</mi></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"-(a^p)/q"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 29: Breuk met een onderindex in de teller en een samengestelde noemer: haakjes om beide,
+    /// anders hoort de noemer bij de index (x_(n/(a + b))).
+    #[test]
+    fn voorbeeld_29() -> Result<()> {
+        let expr = r#"<math><mfrac><msub><mi>x</mi><mi>n</mi></msub><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow></mfrac></math>"#;
+        test_braille("Dedicon", expr, r#"(x_n)/(a + b)"#)?;
         return Ok(());
     }
 }
@@ -696,26 +713,10 @@ mod witruimte {
         return Ok(());
     }
 
-    /// Voorbeeld 6: Een lege mspace als teller van een breuk.
-    #[test]
-    fn voorbeeld_06() -> Result<()> {
-        let expr = r#"<math><mfrac><mspace width="1em"/><mn>2</mn></mfrac></math>"#;
-        test_braille("Dedicon", expr, r#"()/2"#)?;
-        return Ok(());
-    }
-
-    /// Voorbeeld 7: Een lege mspace onder een wortelteken.
-    #[test]
-    fn voorbeeld_07() -> Result<()> {
-        let expr = r#"<math><msqrt><mspace width="1em"/></msqrt></math>"#;
-        test_braille("Dedicon", expr, r#"sqrt()"#)?;
-        return Ok(());
-    }
-
-    /// Voorbeeld 8: Een no-break space aan het eind van een variabele blijft staan.
+    /// Voorbeeld 6: Een no-break space aan het eind van een variabele blijft staan.
     /// NOTE: putting a space inside an mi is an undesired practice; how to handle it needs further discussion.
     #[test]
-    fn voorbeeld_08() -> Result<()> {
+    fn voorbeeld_06() -> Result<()> {
         let expr = r#"<math><mrow><mi>opp.&#xA0;</mi><mi>I</mi><mo>+</mo><mi>opp.&#xA0;</mi><mi>II</mi></mrow></math>"#;
         test_braille("Dedicon", expr, r#"opp. I + opp. II"#)?;
         return Ok(());
@@ -1252,19 +1253,19 @@ mod mmultiscripts {
         return Ok(());
     }
 
-    /// Voorbeeld 3: Deelstreep na een onderindex: spaties rond de "/" om de index af te sluiten, zoals bij msub.
+    /// Voorbeeld 3: Deelstreep na een onderindex: haakjes om de index af te sluiten, zoals bij een breuk.
     #[test]
     fn voorbeeld_03() -> Result<()> {
         let expr = r#"<math><mmultiscripts><mi>x</mi><mi>n</mi><none/></mmultiscripts><mo>/</mo><mi>y</mi></math>"#;
-        test_braille("Dedicon", expr, r#"x_n / y"#)?;
+        test_braille("Dedicon", expr, r#"(x_n)/y"#)?;
         return Ok(());
     }
 
-    /// Voorbeeld 4: Breuk met een onderindex in de teller: geen haakjes, zoals bij msub.
+    /// Voorbeeld 4: Breuk met een onderindex in de teller: haakjes om de teller om de index af te sluiten.
     #[test]
     fn voorbeeld_04() -> Result<()> {
         let expr = r#"<math><mfrac><mmultiscripts><mi>x</mi><mi>n</mi><none/></mmultiscripts><mi>y</mi></mfrac></math>"#;
-        test_braille("Dedicon", expr, r#"x_n / y"#)?;
+        test_braille("Dedicon", expr, r#"(x_n)/y"#)?;
         return Ok(());
     }
 

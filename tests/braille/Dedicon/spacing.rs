@@ -215,9 +215,8 @@ mod spatie_aan_eind_van_mi {
     }
 }
 
-/// Samengestelde eenheid met een breukstreep (km/u) als geheel in een mtext: voor een mtext komt altijd een spatie.
-/// NOTE: needs discussion: are units like km/u ever written as a real fraction (mfrac) in the MathML?
-///   And if so, do numerator and denominator need brackets ("50 (km)/(u)" with mtext, "50 km/u" with mi)?
+/// Samengestelde eenheid met een breukstreep (km/u) in mtext: voor een mtext komt altijd een spatie,
+/// maar niet naast de breukstreep, en een eenheid krijgt in een breuk geen haakjes.
 mod eenheid_met_breukstreep_in_mtext {
     use crate::common::*;
     use anyhow::Result;
@@ -262,12 +261,52 @@ mod eenheid_met_breukstreep_in_mtext {
         return Ok(());
     }
 
-    /// Getal met km/u als echte breuk, teller en noemer elk in een mtext: de teller en de noemer krijgen haakjes,
-    /// met een spatie na het getal, zoals voor elke breuk na een getal.
+    /// Getal met km/u als echte breuk, teller en noemer elk in een mtext: geen haakjes, wel een spatie na het getal.
     #[test]
     fn breuk_met_mtext() -> Result<()> {
         let expr = r#"<math><mrow><mn>50</mn><mfrac><mtext>km</mtext><mtext>u</mtext></mfrac></mrow></math>"#;
-        test_braille("Dedicon", expr, r#"50 (km)/(u)"#)?;
+        test_braille("Dedicon", expr, r#"50 km/u"#)?;
+        return Ok(());
+    }
+
+    /// Eenheid m/s² als echte breuk met een macht in de noemer: geen haakjes.
+    #[test]
+    fn breuk_met_macht_in_noemer() -> Result<()> {
+        let expr = r#"<math><mrow><mn>5</mn><mfrac><mtext>m</mtext><msup><mtext>s</mtext><mn>2</mn></msup></mfrac></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"5 m/s^2"#)?;
+        return Ok(());
+    }
+
+    /// Tekst met een spatie als teller van een breuk: ook die tekst krijgt geen haakjes.
+    #[test]
+    fn breuk_met_spatie_in_mtext() -> Result<()> {
+        let expr = r#"<math><mfrac><mtext>aantal jongens</mtext><mtext>totaal</mtext></mfrac></math>"#;
+        test_braille("Dedicon", expr, r#"aantal jongens/totaal"#)?;
+        return Ok(());
+    }
+
+    /// Woordformule met een deelstreep (mo) en een noemer met spaties: geen spaties rond de deelstreep en geen haakjes.
+    #[test]
+    fn deelstreep_voor_mtext_met_spaties() -> Result<()> {
+        let expr = r#"<math><mtext>lening</mtext><mo>/</mo><mtext>looptijd in jaren</mtext><mo>=</mo><mn>10.000</mn><mo>/</mo><mn>4</mn><mo>=</mo><mi>€</mi><mn>2.500</mn></math>"#;
+        test_braille("Dedicon", expr, r#"lening/looptijd in jaren = 10.000/4 = €2.500"#)?;
+        return Ok(());
+    }
+
+    /// Eenheid km/u met een deelstreep (mo) tussen twee mtexts: geen spaties rond de deelstreep.
+    #[test]
+    fn deelstreep_tussen_mtext() -> Result<()> {
+        let expr = r#"<math><mrow><mn>30</mn><mtext>km</mtext><mo>/</mo><mtext>u</mtext></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"30 km/u"#)?;
+        return Ok(());
+    }
+
+    /// Debiet in m³/s, met de macht aan het begin van een geneste rij: een spatie na het getal,
+    /// en haakjes om de macht om die af te sluiten voor de deelstreep.
+    #[test]
+    fn macht_voor_deelstreep() -> Result<()> {
+        let expr = r#"<math><mrow><mn>3</mn><msup><mtext>m</mtext><mn>3</mn></msup><mo>/</mo><mtext>s</mtext></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"3 (m^3)/s"#)?;
         return Ok(());
     }
 

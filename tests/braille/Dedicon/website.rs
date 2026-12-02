@@ -83,10 +83,12 @@ mod breuken {
     }
 
     /// Voorbeeld 10: Een breuk met indexen zonder haken.
+    /// NOTE: the website writes "u_n / v_n"; the expected output puts parentheses around the numerator instead,
+    /// to end the subscript in the same way as for every script before "/".
     #[test]
     fn voorbeeld_10() -> Result<()> {
         let expr = r#"<math><mfrac><msub><mi>u</mi> <mi>n</mi> </msub><msub><mi>v</mi> <mi>n</mi></msub></mfrac></math>"#;
-        test_braille("Dedicon", expr, r#"u_n / v_n"#)?;
+        test_braille("Dedicon", expr, r#"(u_n)/v_n"#)?;
         return Ok(());
     }
 
@@ -275,8 +277,8 @@ mod limieten {
     }
 
     /// Voorbeeld 4: Limiet van een samengestelde breuk.
-    /// NOTE: the website writes (1)/(1,01^n). The fraction rule only puts spaces around "/" to end a sub- or
-    /// superscript in the numerator (as in breuken 10 and 12: u_n / v_n, a^p / q); a power in the denominator needs none.
+    /// NOTE: the website writes (1)/(1,01^n). The fraction rule only puts parentheses around a sub- or superscript
+    /// in the numerator to end it (as in breuken 10 and 12: (u_n)/v_n, (a^p)/q); a power in the denominator needs none.
     #[test]
     fn voorbeeld_04() -> Result<()> {
         let expr = r#"<math><munder><mo>lim</mo> <mrow><mi>n</mi> <mo>→</mo> <mi>∞</mi> </mrow></munder><mo>&#x2061;</mo> <mfrac><mn>1</mn> <msup><mn>1,01</mn> <mi>n</mi> </msup></mfrac><mo>=</mo> <mn>0</mn></math>"#;
@@ -501,11 +503,11 @@ mod machtsverheffen {
 
     /// Voorbeeld 10: Een breuk met in de teller a tot de macht p.
     /// NOTE: the website lists two alternatives ("a^p / q" and "(a^p)/(q)") as one linear notation;
-    /// the expected output is the first alternative.
+    /// the expected output is "(a^p)/q": parentheses only around the numerator, to end the superscript.
     #[test]
     fn voorbeeld_10() -> Result<()> {
         let expr = r#"<math><mfrac><msup><mi>a</mi> <mi>p</mi> </msup><mi>q</mi></mfrac></math>"#;
-        test_braille("Dedicon", expr, r#"a^p / q"#)?;
+        test_braille("Dedicon", expr, r#"(a^p)/q"#)?;
         return Ok(());
     }
 

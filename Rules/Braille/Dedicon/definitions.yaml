@@ -80,7 +80,7 @@
   }
 
 # Division signs written as "/" -- in principle without spaces
-# Exception: spaces when needed to end a sub- or superscript, e.g. "u_n / v_n" (see the mo and mfrac rules)
+# A sub- or superscript before it gets parentheses to end it, e.g. "(u_n)/v_n" (see the script-before-slash and mfrac rules)
 - DivisionSlash: {
     "/", "÷", "∕",
   }

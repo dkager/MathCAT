@@ -72,13 +72,15 @@
 # - Only the part that needs parentheses gets them: "(-5 + 3)/11", "21/(3sqrt(2))", "(4 + 2)/(4 - 2)";
 #   a part that is already bracketed (by any pair of fences, as for scripts) gets no extra ones: "(3/x)/5", "8/(3/a)"
 # - Simple parts need no parentheses: a variable, a number, a negative number or variable ("-5/11"),
+#   a text, such as a unit ("50 km/u", "5 m/s^2"), also with spaces in it ("aantal jongens/totaal"),
 #   a root (it has its own parentheses: "7/sqrt(6)", "7/root_3(6)"), a sub- or superscript
 #   (also an mmultiscripts with one pair of scripts after the base, laid out as msubsup by MathML Core, section 3.4.3.1),
 #   or a derivative part like "dx" ("dy/dx")
-# - If both parts are simple and the numerator is a sub- or superscript, there are spaces around "/" to end it:
-#   "u_n / v_n", "a^p / q"; next to a part in parentheses no space is needed: "(3a^2)/b^3"
-#   A script in the denominator needs no space, there is nothing to end before the "/": "1/1,01^n"
-#   A numerator whose last script is already ended (by parentheses or because it is a prime) needs no spaces:
+# - A numerator that is a sub- or superscript gets parentheses to end it (a space would also end it, Dedicon's rule,
+#   but parentheses are clearer): "(u_n)/v_n", "(a^p)/q", also before a compound denominator: "(x_n)/(a + b)"
+#   ("x_n/(a + b)" would be read as x_(n/(a + b)))
+#   A script in the denominator needs none, there is nothing to end before the "/": "1/1,01^n"
+#   A numerator whose last script is already ended (by parentheses or because it is a prime) needs none:
 #   "x^(n + 1)/2", "x'/2"
 # Based on the mfrac rule in ../ASCIIMath/ASCIIMath_Rules.yaml
 -
@@ -86,12 +88,16 @@
   tag: mfrac
   match: "."
   variables:
-  - SimpleNumerator: "*[1][self::m:mi or self::m:mn or self::m:msub or self::m:msup or self::m:msubsup or (self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or self::m:msqrt or self::m:mroot or
+  - SimpleNumerator: "*[1][self::m:mi or self::m:mn or self::m:mtext or self::m:msub or self::m:msup or self::m:msubsup or (self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or self::m:msqrt or self::m:mroot or
                            (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='\u2212')] and *[2][self::m:mn or self::m:mi]) or
                            (self::m:mrow and count(*)=3 and *[1]='d' and *[2]='\u2062' and *[3][self::m:mi])]"
-  - SimpleDenominator: "*[2][self::m:mi or self::m:mn or self::m:msub or self::m:msup or self::m:msubsup or (self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or self::m:msqrt or self::m:mroot or
+  - SimpleDenominator: "*[2][self::m:mi or self::m:mn or self::m:mtext or self::m:msub or self::m:msup or self::m:msubsup or (self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or self::m:msqrt or self::m:mroot or
                              (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='\u2212')] and *[2][self::m:mn or self::m:mi]) or
                              (self::m:mrow and count(*)=3 and *[1]='d' and *[2]='\u2062' and *[3][self::m:mi])]"
+  # a numerator that ends on a script that is not ended yet (not by parentheses and not a prime)
+  - OpenScriptNumerator: "*[1][(self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or
+                               ((self::m:msub or self::m:msup or self::m:msubsup) and not(self::m:msup and *[2][translate(., \"'\u2032\u2033\u2034\u2057\u00b0\", '')='']) and
+                                *[last()][IsNode(., 'leaf') or (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='\u2212' or .='\u2013')] and *[2][IsNode(., 'leaf')]) or (self::m:mrow and not(*[not(IsNode(., 'leaf'))]) and not(m:mo[not(.='\u2062' or .='\u2063')]))])]"
   - Before: "ancestor-or-self::*[preceding-sibling::*][1]"   # nearest element (this one or a row around it) with something before it
   - After: "ancestor-or-self::*[following-sibling::*][1]"    # nearest element (this one or a row around it) with something after it
   replace:
@@ -106,22 +112,14 @@
       then: [t: "𝐰"]    # an operand before it: the space is kept, also before a bracket ("sin (a + b)/c")
       else: [t: "𝐖"]
   - test:
-    - if: "not($SimpleNumerator) or not($SimpleDenominator)"
-      then:
-      - test:
-          if: "$SimpleNumerator or *[1][self::m:mrow and IsBracketed(., '', '')]"
-          then: [x: "*[1]"]
-          else: [t: "(", x: "*[1]", t: ")"]
-      - t: "/"
-      - test:
-          if: "$SimpleDenominator or *[2][self::m:mrow and IsBracketed(., '', '')]"
-          then: [x: "*[2]"]
-          else: [t: "(", x: "*[2]", t: ")"]
-    - else_if: "*[1][self::m:mmultiscripts or
-                     ((self::m:msub or self::m:msup or self::m:msubsup) and not(self::m:msup and *[2][translate(., \"'′″‴⁗°\", '')='']) and
-                      *[last()][IsNode(., 'leaf') or (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='−' or .='–')] and *[2][IsNode(., 'leaf')]) or (self::m:mrow and not(*[not(IsNode(., 'leaf'))]) and not(m:mo[not(.='⁢' or .='⁣')]))])]"
-      then: [x: "*[1]", t: "𝐰/𝐰", x: "*[2]"]
-      else: [x: "*[1]", t: "/", x: "*[2]"]
+      if: "($SimpleNumerator and not($OpenScriptNumerator)) or *[1][self::m:mrow and IsBracketed(., '', '')]"
+      then: [x: "*[1]"]
+      else: [t: "(", x: "*[1]", t: ")"]
+  - t: "/"
+  - test:
+      if: "$SimpleDenominator or *[2][self::m:mrow and IsBracketed(., '', '')]"
+      then: [x: "*[2]"]
+      else: [t: "(", x: "*[2]", t: ")"]
   - test:
       if: "(count($After | .) = 1 or $After[self::m:mrow]) and $After[parent::m:mrow or parent::m:math] and
            not(ancestor::*[not(self::m:mrow)][count(. | $After/descendant::*) = count($After/descendant::*)]) and
@@ -180,6 +178,7 @@
   match: "."
   variables:
   - MatchingWhitespace: "false()"    # used by the whitespace rule
+  - ScriptBeforeSlash: "false()"     # used by the script-before-slash rule
   replace: [x: "*"]
 
 -
@@ -200,8 +199,8 @@
 #   Only for binary use (something on both sides), so a leading minus as in "-x" stays attached
 #   Exception: after a percent sign MathCAT reads "100 % - 7 %" as 100 % (-7) %, so the minus is the first child
 #   of a row after the "%"; it is binary all the same: "100% - 7%"
-# - Division signs (DivisionSlash) become "/" without spaces ("54/9"),
-#   except when a space is needed to end a sub- or superscript before it ("u_n / v_n"), as in the mfrac rule
+# - Division signs (DivisionSlash) become "/" without spaces ("54/9"); a sub- or superscript before it gets
+#   parentheses from the script-before-slash rule ("(u_n)/v_n"), as in the mfrac rule
 # - Invisible operators stay invisible ("3x"); next to a fraction the space comes from the mfrac rule
 # - SpaceAfter operators (the comma) get a space after them only: "{1, 2}", "f(x, y, z)"
 # - Exception to invisible operators: MathCAT reads the variable after a quantifier and the formula after it
@@ -224,11 +223,6 @@
     - else_if: ".='\u2062' and preceding-sibling::*[1][self::m:mi] and not(preceding-sibling::*[2]) and
                 parent::m:mrow/preceding-sibling::*[1][self::m:mo and IsInDefinition(., 'Braille', 'Quantifiers')]"
       then: [t: "𝐰"]
-    - else_if: "IsInDefinition(., 'Braille', 'DivisionSlash') and
-                (preceding-sibling::*[1][(self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or
-                   ((self::m:msub or self::m:msup or self::m:msubsup) and not(self::m:msup and *[2][translate(., \"'′″‴⁗°\", '')='']) and
-                    *[last()][IsNode(., 'leaf') or (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='−' or .='–')] and *[2][IsNode(., 'leaf')]) or (self::m:mrow and not(*[not(IsNode(., 'leaf'))]) and not(m:mo[not(.='⁢' or .='⁣')]))])])"
-      then: [t: "𝐰", x: "text()", t: "𝐰"]
       else: [x: "text()"]
 
 # Dedicon rule for numbers with no-break spaces (U+00A0) between groups of digits, e.g. from a thin mspace
@@ -305,15 +299,6 @@
   match: "."
   replace: [x: "text()"]
 
-# Dedicon rule for an mspace that MathCAT had to keep (e.g. as the only child of mfrac or msqrt): it becomes an mtext
-#   with a no-break space, marked data-changed='was-mspace'. Nothing is written: "sqrt()", "()/2".
-#   An empty table cell is handled by the empty-cell rule ("gg").
--
-  name: empty-mspace
-  tag: mtext
-  match: "@data-changed='was-mspace'"
-  replace: []
-
 # Dedicon rule: text (mtext) is passed through literally and is separated by a space from other content:
 #   "De verhouding van drie getallen is 7 : 5 : 3", "1/2 en 1/2"
 # A string literal (ms) is written in the same way, between its quotes (lquote/rquote, by default "): "\"abc\""
@@ -321,10 +306,12 @@
 # MathCAT strips leading and trailing whitespace from mtext during canonicalization, so the space
 # that the author put inside the mtext is lost; this rule adds it back.
 # Spaces inside the text are kept, also after a point: "opp. vloer" (see Dedicon_cleanup in src/braille.rs)
-# A side gets a space if the neighbour there is not another mtext (and not a bracket, as for fractions).
+# A side gets a space if the neighbour there is not another mtext (and not a bracket, as for fractions,
+#   and not a division sign: "30 km/u", "5 m/s^2").
 # As in the mfrac rule, the neighbour may also be found in a row around it (when the mtext is first or last in its row,
 #   also more than one row up): "x = 1 en y = 2" with "en y = 2" in a nested row.
-# The space before also applies when the mtext is the base of msup/msub/msubsup: "3 cm^3".
+# The space before also applies when the mtext is the base of msup/msub/msubsup: "3 cm^3", also at the start of a
+#   nested row: "3 (m^3)/s" (the parentheses end the script, see the script-before-slash rule).
 # There is never a space after the base, because the script follows directly.
 -
   name: default
@@ -338,8 +325,9 @@
       if: "(count($Before | .) = 1 or $Before[self::m:mrow] or
             ($Before[self::m:msup or self::m:msub or self::m:msubsup or (self::m:mmultiscripts and count(*)=3 and not(m:mprescripts))] and count($Before/*[1] | .) = 1)) and
            $Before[parent::m:mrow or parent::m:math] and
-           not(ancestor::*[not(self::m:mrow)][count(. | $Before/descendant::*) = count($Before/descendant::*)]) and
-           $Before/preceding-sibling::*[1][not(self::m:mtext or (self::m:mo and IsInDefinition(., 'Braille', 'OpeningBrackets')))]"
+           not(ancestor::*[not(self::m:mrow or self::m:msup or self::m:msub or self::m:msubsup or (self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)))]
+                          [count(. | $Before/descendant::*) = count($Before/descendant::*)]) and
+           $Before/preceding-sibling::*[1][not(self::m:mtext or (self::m:mo and (IsInDefinition(., 'Braille', 'OpeningBrackets') or IsInDefinition(., 'Braille', 'DivisionSlash'))))]"
       then: [t: "𝐰"]
   - test:
       if: "self::m:ms"
@@ -357,7 +345,7 @@
   - test:
       if: "(count($After | .) = 1 or $After[self::m:mrow]) and $After[parent::m:mrow or parent::m:math] and
            not(ancestor::*[not(self::m:mrow)][count(. | $After/descendant::*) = count($After/descendant::*)]) and
-           $After/following-sibling::*[1][not(self::m:mtext or (self::m:mo and IsInDefinition(., 'Braille', 'ClosingBrackets')))]"
+           $After/following-sibling::*[1][not(self::m:mtext or (self::m:mo and (IsInDefinition(., 'Braille', 'ClosingBrackets') or IsInDefinition(., 'Braille', 'DivisionSlash'))))]"
       then: [t: "𝐰"]
 
 # Dedicon rule for marks over an expression: "{" mark expression, without a closing brace:
@@ -377,6 +365,39 @@
       if: "*[1][IsBracketed(., '', '') or not(self::m:msub or self::m:msup or self::m:msubsup or self::m:mmultiscripts or self::m:mfrac or descendant-or-self::m:mo[IsInDefinition(., 'Braille', 'AlwaysSpacing') or IsInDefinition(., 'Braille', 'SpaceAfter') or (IsInDefinition(., 'Braille', 'AddSpacing') and preceding-sibling::* and following-sibling::*)] or descendant-or-self::m:mtext)]"
       then: [x: "*[1]"]
       else: [t: "(", x: "*[1]", t: ")"]
+
+# Dedicon rule for a sub- or superscript directly before a division sign (mo): it gets parentheses to end it,
+#   "(a^p)/q", "(u_n)/v_n", "3 (m^3)/s"; as for a fraction, there is a space before it after an operand
+#   (the same tests as at the start of the mfrac rule), and the "/" gets no spaces
+# MathCAT groups a unary minus with the script ("-a^p" in its own row before the "/"); then the script gets the
+#   parentheses, as for a fraction: "-(a^p)/q"
+# A script that is already ended (by parentheses or because it is a prime) needs no parentheses: "x^(n + 1)/2", "x'/2"
+-
+  name: script-before-slash
+  tag: [msub, msup, msubsup, mmultiscripts]
+  match: "not($ScriptBeforeSlash) and
+          (self::* | parent::m:mrow[count(*)=2 and *[1][self::m:mo and (.='-' or .='−' or .='–')]])[1]
+            /following-sibling::*[1][self::m:mo and IsInDefinition(., 'Braille', 'DivisionSlash')] and
+          ((self::m:mmultiscripts and count(*)=3 and not(m:mprescripts)) or
+           ((self::m:msub or self::m:msup or self::m:msubsup) and not(self::m:msup and *[2][translate(., \"'′″‴⁗°\", '')='']) and
+            *[last()][IsNode(., 'leaf') or (self::m:mrow and count(*)=2 and *[1][self::m:mo and (.='-' or .='−' or .='–')] and *[2][IsNode(., 'leaf')]) or (self::m:mrow and not(*[not(IsNode(., 'leaf'))]) and not(m:mo[not(.='⁢' or .='⁣')]))]))"
+  variables:
+  - Before: "ancestor-or-self::*[preceding-sibling::*][1]"   # nearest element (this one or a row around it) with something before it
+  replace:
+  - test:
+    - if: "not(ancestor::*[not(self::m:mrow)][count(. | $Before/descendant::*) = count($Before/descendant::*)]) and
+           $Before/preceding-sibling::*[1][self::m:mo and (.='-' or .='−' or .='–') and not(preceding-sibling::*)]"
+      then: [t: ""]    # no space after a unary minus
+    - else_if: "$Before/preceding-sibling::*[1][self::m:mo and IsInDefinition(., 'Braille', 'DivisionSlash')]"
+      then: [t: ""]    # no space after a division sign: "x/(y_n)/z"
+    - else_if: "not(ancestor::*[not(self::m:mrow)][count(. | $Before/descendant::*) = count($Before/descendant::*)]) and
+                $Before/preceding-sibling::*[not(self::m:mo and (.='⁢' or .='⁡'))][1]
+                  [not(self::m:mo) and not(*[1][IsInDefinition(., 'Braille', 'MovableLimitsLargeOps') or @movablelimits='true'])]"
+      then: [t: "𝐰"]    # an operand before it: the space is kept before the bracket
+      else: [t: "𝐖"]
+  - with:
+      variables: [ScriptBeforeSlash: "true()"]
+      replace: [t: "(", x: ".", t: ")"]
 
 # Dedicon rule for primes and degrees: written directly after the base, not as a superscript ("f'(x)")
 # Based on the pseudo-scripts rule in ../ASCIIMath/ASCIIMath_Rules.yaml
