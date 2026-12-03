@@ -1202,7 +1202,7 @@ mod machten {
         return Ok(());
     }
 
-    /// Voorbeeld 10: Superscript-cijfer ³ als <mn> na een getal: één "^". MathCAT maakt er een mmultiscripts van.
+    /// Voorbeeld 10: Superscript-cijfer ³ als <mn> na een getal: één "^". MathCAT maakt er een msup van.
     #[test]
     fn voorbeeld_10() -> Result<()> {
         let expr = r#"<math><mn>10</mn><mn>³</mn><mo>=</mo><mn>1000</mn></math>"#;

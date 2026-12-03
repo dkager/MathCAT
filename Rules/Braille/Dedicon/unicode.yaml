@@ -161,7 +161,7 @@
  - "ƒ": [t: "f"]                             # 0x192 latin small letter f with hook (florin sign)
 
 # superscript digits: written as a power: "m^2", also on their own: "^3"
-#   Canonicalize often makes them a superscript (msup or mmultiscripts), so the script rule writes a "^" as well;
+#   Canonicalize often makes them a superscript (msup), so the script rule writes a "^" as well;
 #   cleanup turns the repeated "^" into one (see Dedicon_cleanup in src/braille.rs)
  - "¹": [t: "^1"]                            # 0xb9 superscript one
  - "²": [t: "^2"]                            # 0xb2 superscript two

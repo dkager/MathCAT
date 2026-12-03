@@ -73,10 +73,11 @@
 #   there is no closing brace
 # Based on Accents in ../ASCIIMath/definitions.yaml; Dedicon defines only these three
 #   (the Dedicon symbol list: "{-" streep midden boven, "{→" vectorpijl, "{^" dakje midden boven)
+# Canonicalize already turns the other forms (‾, −, _, ⃗, ˆ, combining circumflex, ...) into these
 - Accents: {
-    "¯": "-", "‾": "-", "–": "-", "−": "-", "-": "-", "_": "-",
-    "→": "-->", "⃗": "-->",
-    "^": "^", "ˆ": "^", "̂": "^",    # circumflex accent, modifier letter circumflex, combining circumflex
+    "¯": "-", "-": "-",
+    "→": "-->",
+    "^": "^",
   }
 
 # Brackets: no space directly after an opening or before a closing bracket (see the mfrac and mtext rules in
