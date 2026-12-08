@@ -724,7 +724,7 @@ mod witruimte {
 }
 
 // Dedicon examples: getallen met spaties
-// A space (no-break space or thin mspace) between groups of digits is a thousands separator and becomes a point,
+// A space (no-break space, normal space or thin mspace) between groups of digits is a thousands separator and becomes a point,
 // if the grouping is valid: a first group of 1 to 3 digits, then only groups of exactly 3 digits.
 // Otherwise the space stays, as it does after the decimal comma.
 // Each example is also tested as a negative number: the minus sign and the number in one mrow.
@@ -829,6 +829,36 @@ mod getallen_met_spaties {
         test_braille("Dedicon", expr, r#"1.000.000,5"#)?;
         let negative = r#"<math><mrow><mo>-</mo><mn>1.000.000,5</mn></mrow></math>"#;
         test_braille("Dedicon", negative, r#"-1.000.000,5"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 11: Groot getal met normale spaties tussen de cijfergroepen: ook die worden punten.
+    #[test]
+    fn voorbeeld_11() -> Result<()> {
+        let expr = r#"<math><mn>1 000 000,5</mn></math>"#;
+        test_braille("Dedicon", expr, r#"1.000.000,5"#)?;
+        let negative = r#"<math><mrow><mo>-</mo><mn>1 000 000,5</mn></mrow></math>"#;
+        test_braille("Dedicon", negative, r#"-1.000.000,5"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 12: Ongeldige groep met een normale spatie: de spatie blijft staan.
+    #[test]
+    fn voorbeeld_12() -> Result<()> {
+        let expr = r#"<math><mn>50 00 000</mn></math>"#;
+        test_braille("Dedicon", expr, r#"50 00 000"#)?;
+        let negative = r#"<math><mrow><mo>-</mo><mn>50 00 000</mn></mrow></math>"#;
+        test_braille("Dedicon", negative, r#"-50 00 000"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 13: Normale spatie na de decimale komma: de spatie blijft staan.
+    #[test]
+    fn voorbeeld_13() -> Result<()> {
+        let expr = r#"<math><mn>0,123 456</mn></math>"#;
+        test_braille("Dedicon", expr, r#"0,123 456"#)?;
+        let negative = r#"<math><mrow><mo>-</mo><mn>0,123 456</mn></mrow></math>"#;
+        test_braille("Dedicon", negative, r#"-0,123 456"#)?;
         return Ok(());
     }
 }

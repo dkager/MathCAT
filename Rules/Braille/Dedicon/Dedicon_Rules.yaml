@@ -272,24 +272,26 @@
       then: [t: "𝐰"]
       else: [x: "text()"]
 
-# Dedicon rule for numbers with no-break spaces (U+00A0) between groups of digits, e.g. from a thin mspace
-#   (MathCAT merges "<mn>1</mn><mspace width='0.167em'/><mn>000</mn>" into one number with a no-break space):
-#   if the part before the decimal comma is a valid grouping (a first group of 1 to 3 digits, then only groups of
+# Dedicon rule for numbers with spaces between groups of digits: a no-break space (U+00A0), e.g. from a thin mspace
+#   (MathCAT merges "<mn>1</mn><mspace width='0.167em'/><mn>000</mn>" into one number with a no-break space),
+#   or a normal space ("<mn>1 000</mn>"); $Number is the number with every normal space made a no-break space.
+#   If the part before the decimal comma is a valid grouping (a first group of 1 to 3 digits, then only groups of
 #   exactly 3 digits), the spaces become points, the Dutch thousands separator: "1.000", "50.000.000", "1.000,5".
 #   Otherwise the spaces stay (via unicode.yaml): "1 00", "50 00 000"; also spaces after the decimal comma stay.
 #   The comparison maps every digit to "d" and compares with the pattern for that number of groups (up to 9 groups).
 -
   name: block-separators
   tag: mn
-  match: "contains(substring-before(concat(., ','), ','), '\u00A0') and
-          not(contains(substring-after(., ','), '\u00A0')) and
-          string-length(substring-before(., '\u00A0')) >= 1 and string-length(substring-before(., '\u00A0')) <= 3 and
-          translate(substring-before(concat(., ','), ','), '0123456789', 'dddddddddd') =
-            concat(substring('ddd', 1, string-length(substring-before(., '\u00A0'))),
+  variables: [Number: "translate(., ' ', '\u00A0')"]
+  match: "contains(substring-before(concat($Number, ','), ','), '\u00A0') and
+          not(contains(substring-after($Number, ','), '\u00A0')) and
+          string-length(substring-before($Number, '\u00A0')) >= 1 and string-length(substring-before($Number, '\u00A0')) <= 3 and
+          translate(substring-before(concat($Number, ','), ','), '0123456789', 'dddddddddd') =
+            concat(substring('ddd', 1, string-length(substring-before($Number, '\u00A0'))),
                    substring('\u00A0ddd\u00A0ddd\u00A0ddd\u00A0ddd\u00A0ddd\u00A0ddd\u00A0ddd\u00A0ddd', 1,
-                             4 * (string-length(substring-before(concat(., ','), ',')) -
-                                  string-length(translate(substring-before(concat(., ','), ','), '\u00A0', '')))))"
-  replace: [x: "translate(., '\u00A0', '.')"]
+                             4 * (string-length(substring-before(concat($Number, ','), ',')) -
+                                  string-length(translate(substring-before(concat($Number, ','), ','), '\u00A0', '')))))"
+  replace: [x: "translate($Number, '\u00A0', '.')"]
 
 -
   name: default
