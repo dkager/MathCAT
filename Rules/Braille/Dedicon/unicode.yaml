@@ -255,8 +255,8 @@
  - "↑": [t: "vanOnder-->"]                   # 0x2191 upwards arrow
  - "→": [t: "-->"]                           # 0x2192 rightwards arrow
  - "↓": [t: "vanBoven-->"]                   # 0x2193 downwards arrow
-# NOTE: the up down arrow uses a non-ASCII letter (",ô'", as given by Dedicon); this needs discussion
- - "↕": [t: ",ô'"]                           # 0x2195 up down arrow
+# The up down arrow is ",='" (Dedicon's symbol list gave ",ô'", which was a mistake)
+ - "↕": [t: ",='"]                           # 0x2195 up down arrow
  - "⇄": [t: "'=,"]                           # 0x21c4 rightwards arrow over leftwards arrow
  - "⇆": [t: ",='"]                           # 0x21c6 leftwards arrow over rightwards arrow
  - "⇐": [t: ",="]                            # 0x21d0 leftwards double arrow (not "<=", that is "less than or equal to")

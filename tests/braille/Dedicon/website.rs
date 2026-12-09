@@ -267,8 +267,8 @@ mod limieten {
     }
 
     /// Voorbeeld 3: Rechter- of bovenlimiet met een breuk.
-    /// NOTE: the arrow is written "vanBoven-->" as in this example; the rules text and symbol table on the website
-    /// write "vanBoven<--".
+    /// The arrow is "vanBoven-->", as in this example (confirmed by Dedicon); the rules text and symbol table on
+    /// the website write "vanBoven<--", which is wrong.
     #[test]
     fn voorbeeld_03() -> Result<()> {
         let expr = r#"<math><munder><mo>lim</mo> <mrow><mi>x</mi> <mo>↓</mo> <mn>0</mn> </mrow></munder><mo>&#x2061;</mo> <mfrac><mn>1</mn> <mi>x</mi> </mfrac><mo>=</mo> <mi>∞</mi></math>"#;

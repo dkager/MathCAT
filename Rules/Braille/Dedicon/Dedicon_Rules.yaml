@@ -242,6 +242,7 @@
 #   Only for binary use (something on both sides), so a leading minus as in "-x" stays attached
 # - Relations (see definitions.yaml) at the start of a formula, or of a row, get a space after them, as "=" does:
 #   "< 20 grC", "=ong 0 u", "--> 436^162"; not as the base of a script or label ("A-->^f B")
+#   Multiplication signs (MultiplicationSigns) at the start also get a space after them: "* 3 - 1"
 #   Exception: after a percent sign MathCAT reads "100 % - 7 %" as 100 % (-7) %, so the minus is the first child
 #   of a row after the "%"; it is binary all the same: "100% - 7%"
 # - Division signs (DivisionSlash) become "/" without spaces ("54/9"); a sub- or superscript before it gets
@@ -264,7 +265,8 @@
                 (preceding-sibling::* or parent::m:mrow/preceding-sibling::*[1][self::m:mo and (.='%' or .='‰')])"
       then: [t: "𝐰", x: "text()", t: "𝐰"]
     - else_if: "IsInDefinition(., 'Braille', 'SpaceAfter') or
-                (IsInDefinition(., 'Braille', 'Relations') and following-sibling::* and not(preceding-sibling::*) and
+                ((IsInDefinition(., 'Braille', 'Relations') or IsInDefinition(., 'Braille', 'MultiplicationSigns')) and
+                 following-sibling::* and not(preceding-sibling::*) and
                  (parent::m:mrow or parent::m:math))"
       then: [x: "text()", t: "𝐰"]
     - else_if: ".='\u2062' and preceding-sibling::*[1][self::m:mi] and not(preceding-sibling::*[2]) and

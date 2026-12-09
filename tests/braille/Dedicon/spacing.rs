@@ -326,3 +326,68 @@ mod eenheid_met_breukstreep_in_mtext {
         return Ok(());
     }
 }
+
+
+/// Scheikunde: een spatie na een coëfficiënt en voor een toestand komt alleen uit een harde spatie in de bron,
+/// want MathCAT kan niet zeker weten of een formule scheikunde is. De harde spatie staat aan het eind van de mn
+/// (coëfficiënt) of aan het begin van het openingshaakje (toestand in een mrow).
+mod scheikunde_harde_spatie {
+    use crate::common::*;
+    use anyhow::Result;
+
+    /// Coëfficiënt met een harde spatie aan het eind van de mn: een spatie voor de formule.
+    #[test]
+    fn coefficient_met_spatie() -> Result<()> {
+        let expr = r#"<math><mn>2&#xA0;</mn><mi>CO</mi></math>"#;
+        test_braille("Dedicon", expr, r#"2 CO"#)?;
+        return Ok(());
+    }
+
+    /// Coëfficiënt zonder harde spatie: de formule volgt direct, zoals een variabele na een getal.
+    #[test]
+    fn coefficient_zonder_spatie() -> Result<()> {
+        let expr = r#"<math><mn>2</mn><mi>CO</mi></math>"#;
+        test_braille("Dedicon", expr, r#"2CO"#)?;
+        return Ok(());
+    }
+
+    /// Coëfficiënt met een harde spatie voor een formule die met een index begint.
+    #[test]
+    fn coefficient_voor_index() -> Result<()> {
+        let expr = r#"<math><mn>2&#xA0;</mn><msub><mi>H</mi><mn>2</mn></msub><mi>O</mi></math>"#;
+        test_braille("Dedicon", expr, r#"2 H_2 O"#)?;
+        return Ok(());
+    }
+
+    /// Toestand na een letter, met een harde spatie aan het begin van het openingshaakje: een spatie ervoor.
+    #[test]
+    fn toestand_na_letter() -> Result<()> {
+        let expr = r#"<math><msub><mi>H</mi><mn>2</mn></msub><mi>O</mi><mrow><mo>&#xA0;(</mo><mi>l</mi><mo>)</mo></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"H_2 O (l)"#)?;
+        return Ok(());
+    }
+
+    /// Toestand na een index, met een harde spatie aan het begin van het openingshaakje: een spatie ervoor.
+    #[test]
+    fn toestand_na_index() -> Result<()> {
+        let expr = r#"<math><msub><mi>H</mi><mn>2</mn></msub><mrow><mo>&#xA0;(</mo><mi>g</mi><mo>)</mo></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"H_2 (g)"#)?;
+        return Ok(());
+    }
+
+    /// Toestand zonder harde spatie: het haakje volgt direct.
+    #[test]
+    fn toestand_zonder_spatie() -> Result<()> {
+        let expr = r#"<math><msub><mi>H</mi><mn>2</mn></msub><mi>O</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"H_2 O(l)"#)?;
+        return Ok(());
+    }
+
+    /// Reactievergelijking met harde spaties na de coëfficiënten en voor de toestanden.
+    #[test]
+    fn reactievergelijking() -> Result<()> {
+        let expr = r#"<math><mn>2&#xA0;</mn><msub><mi>H</mi><mn>2</mn></msub><mrow><mo>&#xA0;(</mo><mi>g</mi><mo>)</mo></mrow><mo>+</mo><msub><mi>O</mi><mn>2</mn></msub><mrow><mo>&#xA0;(</mo><mi>g</mi><mo>)</mo></mrow><mo>→</mo><mn>2&#xA0;</mn><msub><mi>H</mi><mn>2</mn></msub><mi>O</mi><mrow><mo>&#xA0;(</mo><mi>l</mi><mo>)</mo></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"2 H_2 (g) + O_2 (g) --> 2 H_2 O (l)"#)?;
+        return Ok(());
+    }
+}

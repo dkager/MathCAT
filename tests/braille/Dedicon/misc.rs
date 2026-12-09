@@ -345,11 +345,11 @@ mod pijlen {
     use anyhow::Result;
 
     /// Voorbeeld 1: Pijl naar boven en beneden, met spaties.
-    /// NOTE: ",ô'" contains a non-ASCII letter; this needs discussion (see unicode.yaml).
+    /// Dedicon's symbol list gave ",ô'"; Dedicon confirmed ",='".
     #[test]
     fn voorbeeld_01() -> Result<()> {
         let expr = r#"<math><mi>a</mi><mo>↕</mo><mi>b</mi></math>"#;
-        test_braille("Dedicon", expr, r#"a ,ô' b"#)?;
+        test_braille("Dedicon", expr, r#"a ,=' b"#)?;
         return Ok(());
     }
 
@@ -435,6 +435,15 @@ mod letters_in_andere_stijlen {
     fn voorbeeld_01() -> Result<()> {
         let expr = r#"<math><mi mathvariant="bold">v</mi><mo>+</mo><mi mathvariant="script">L</mi><mo>+</mo><mi mathvariant="bold">α</mi></math>"#;
         test_braille("Dedicon", expr, r#"v + L + ~a"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 2: Wiskundeletters en -cijfers uit Unicode in de bron (vangnet: de specificatie staat ze niet toe):
+    /// vet, cursief, fraktur, dubbel gestreept en een vet cijfer worden de gewone letter of het gewone cijfer.
+    #[test]
+    fn voorbeeld_02() -> Result<()> {
+        let expr = r#"<math><mi>𝐯</mi><mo>+</mo><mi>𝑥</mi><mo>+</mo><mi>𝔄</mi><mo>+</mo><mi>𝕂</mi><mo>+</mo><mn>𝟑</mn></math>"#;
+        test_braille("Dedicon", expr, r#"v + x + A + K + 3"#)?;
         return Ok(());
     }
 }
@@ -1630,6 +1639,31 @@ mod relatietekens {
     fn voorbeeld_11() -> Result<()> {
         let expr = r#"<math><mo>&lt;</mo><mn>20</mn><mo>°</mo><mi>C</mi></math>"#;
         test_braille("Dedicon", expr, r#"< 20 grC"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 12: Maalteken aan het begin, als stap "vermenigvuldig met 3 en trek er 1 af": een spatie erna,
+    /// net als bij een relatieteken.
+    #[test]
+    fn voorbeeld_12() -> Result<()> {
+        let expr = r#"<math display="inline"><mo>×</mo><mn>3</mn><mo>-</mo><mn>1</mn></math>"#;
+        test_braille("Dedicon", expr, r#"* 3 - 1"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 13: Maalpunt aan het begin, als stap "vermenigvuldig met 1000": een spatie erna.
+    #[test]
+    fn voorbeeld_13() -> Result<()> {
+        let expr = r#"<math><mo>⋅</mo><mn>1000</mn></math>"#;
+        test_braille("Dedicon", expr, r#"* 1000"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 14: Min aan het begin blijft vast aan het getal, want "-3" kan ook een negatief getal zijn.
+    #[test]
+    fn voorbeeld_14() -> Result<()> {
+        let expr = r#"<math><mo>-</mo><mn>3</mn></math>"#;
+        test_braille("Dedicon", expr, r#"-3"#)?;
         return Ok(());
     }
 }
