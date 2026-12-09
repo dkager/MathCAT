@@ -461,3 +461,41 @@ mod spaties_in_tekst {
         return Ok(());
     }
 }
+
+// Scheikunde: de punt van een radicaal (een deeltje met een ongepaard elektron) is een gewone punt achter het deeltje.
+mod scheikunde_radicaal {
+    use crate::common::*;
+    use anyhow::Result;
+
+    /// Gewone punt in mo, zoals in de specificatie.
+    #[test]
+    fn punt_in_mo() -> Result<()> {
+        let expr = r#"<math><mi>Cl</mi><mo>.</mo><mo>+</mo><msub><mi>O</mi><mn>3</mn></msub><mo>→</mo><mi>ClO</mi><mo>.</mo><mo>+</mo><msub><mi>O</mi><mn>2</mn></msub></math>"#;
+        test_braille("Dedicon", expr, r#"Cl. + O_3 --> ClO. + O_2"#)?;
+        return Ok(());
+    }
+
+    /// Gewone punt in mi (uit het scheikundeboek): dezelfde uitvoer.
+    #[test]
+    fn punt_in_mi() -> Result<()> {
+        let expr = r#"<math><mi>Cl</mi><mi>.</mi><mo>+</mo><msub><mi>O</mi><mn>3</mn></msub><mo>→</mo><mi>ClO</mi><mi>.</mi><mo>+</mo><msub><mi>O</mi><mn>2</mn></msub></math>"#;
+        test_braille("Dedicon", expr, r#"Cl. + O_3 --> ClO. + O_2"#)?;
+        return Ok(());
+    }
+
+    /// Vangnet: een bolletje (U+2022) geeft ook een punt, met spaties rond de plus erna.
+    #[test]
+    fn bolletje_in_mo() -> Result<()> {
+        let expr = r#"<math><mi>Cl</mi><mo>•</mo><mo>+</mo><msub><mi>O</mi><mn>3</mn></msub><mo>→</mo><mi>ClO</mi><mo>•</mo><mo>+</mo><msub><mi>O</mi><mn>2</mn></msub></math>"#;
+        test_braille("Dedicon", expr, r#"Cl. + O_3 --> ClO. + O_2"#)?;
+        return Ok(());
+    }
+
+    /// Vangnet: een bolletje als bovenindex geeft ook een punt, met "^" zoals elke bovenindex.
+    #[test]
+    fn bolletje_als_bovenindex() -> Result<()> {
+        let expr = r#"<math><msup><mi>Cl</mi><mo>•</mo></msup><mo>+</mo><mi>O</mi></math>"#;
+        test_braille("Dedicon", expr, r#"Cl^. + O"#)?;
+        return Ok(());
+    }
+}

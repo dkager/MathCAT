@@ -45,7 +45,8 @@
 # Based on FunctionNames in ../ASCIIMath/definitions.yaml, without the ASCIIMath-only keywords
 # (lambda, Lambda, and, or, if, abs, norm, floor, ceil) and without lim and Lim: Dedicon writes "lim{...}u_n" without a space
 - FunctionNames: {
-    "sin", "cos", "tan", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "cot", "coth", "sech", "csch", "sec", "csc",
+    "sin", "cos", "tan", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh",
+    "arcsinh", "arccosh", "arctanh", "cot", "coth", "sech", "csch", "sec", "csc",
     "Sin", "Cos", "Tan", "Arcsin", "Arccos", "Arctan", "Sinh", "Cosh", "Tanh", "Cot", "Sec", "Csc",
     "log", "lg", "ln", "Log", "Ln", "exp",
     "det", "dim", "mod", "gcd", "lcm", "lub", "glb", "min", "max",

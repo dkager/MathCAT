@@ -201,9 +201,8 @@ mod differentieren_en_integreren {
     }
 
     /// integreren, Voorbeeld 2: Integraal met een breuk en pi.
-    /// DISCUSSION: the Dedicon page writes "sinx" here without a space, but "log x" with a space in the
-    /// logarithm examples. For now we chose "sin x" (a space after every function name), so the expected
-    /// output differs from the website. See the named-functions rule in Rules/Braille/Dedicon/Dedicon_Rules.yaml.
+    /// NOTE: the Dedicon page writes "sinx" here without a space. Decided: a space after every function name,
+    /// except before brackets, so the expected output is "sin x".
     #[test]
     fn integreren_voorbeeld_02() -> Result<()> {
         let expr = r#"<math><munderover><mo>∫</mo> <mrow><mfrac><mn>1</mn> <mn>2</mn> </mfrac><mo>&#x2062;</mo> <mi>π</mi> </mrow><mi>π</mi> </munderover><mrow><mo>sin</mo> <mo>&#x2061;</mo> <mi>x</mi> </mrow><mi>dx</mi></math>"#;

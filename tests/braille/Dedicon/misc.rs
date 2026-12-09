@@ -1536,7 +1536,7 @@ mod gradenteken {
     }
 
     /// Voorbeeld 5: Hoek in graden tussen haakjes, na een weggelaten linkerlid: geen spatie na het openingshaakje.
-    /// NOTE: our choice is "(= 90 gr)": no space directly after an opening bracket. To confirm with Dedicon.
+    /// NOTE: never a space directly after an opening bracket or before a closing bracket (confirmed).
     #[test]
     fn voorbeeld_05() -> Result<()> {
         let expr = r#"<math><mfenced open="(" close=")" separators=""><mo>=</mo><mn>90</mn><mo>°</mo></mfenced></math>"#;
@@ -1857,6 +1857,84 @@ mod statistiek {
     fn voorbeeld_01() -> Result<()> {
         let expr = r#"<math><mrow><mover accent="true"><mi>X</mi><mo stretchy="true">-</mo></mover></mrow></math>"#;
         test_braille("Dedicon", expr, r#"{-X"#)?;
+        return Ok(());
+    }
+}
+
+// Dedicon rule: een spatie na een functienaam, tenzij er haakjes volgen
+mod functienamen {
+    use crate::common::*;
+    use anyhow::Result;
+
+    /// Voorbeeld 1: Functienaam met ronde haakjes: geen spatie.
+    #[test]
+    fn voorbeeld_01() -> Result<()> {
+        let expr = r#"<math><mi>sin</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>"#;
+        test_braille("Dedicon", expr, r#"sin(x)"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 2: Functienaam met accolades: ook geen spatie.
+    #[test]
+    fn voorbeeld_02() -> Result<()> {
+        let expr = r#"<math><mi>max</mi><mo>{</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>}</mo></math>"#;
+        test_braille("Dedicon", expr, r#"max{a, b}"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 3: Functienaam voor een vector: wel een spatie, want de accolade hoort bij de pijl.
+    #[test]
+    fn voorbeeld_03() -> Result<()> {
+        let expr = r#"<math><mi>sin</mi><mover><mi>x</mi><mo>→</mo></mover></math>"#;
+        test_braille("Dedicon", expr, r#"sin {-->x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 4: Functie na een functie met argument: een spatie ertussen.
+    #[test]
+    fn voorbeeld_04() -> Result<()> {
+        let expr = r#"<math><mn>2</mn><mi>sin</mi><mi>x</mi><mi>cos</mi><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"2sin x cos x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 5: Functie na een argument tussen haakjes: geen spatie.
+    #[test]
+    fn voorbeeld_05() -> Result<()> {
+        let expr = r#"<math><mi>sin</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi>cos</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>"#;
+        test_braille("Dedicon", expr, r#"sin(x)cos(x)"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 6: Functienamen met een macht: dezelfde spaties als zonder macht.
+    #[test]
+    fn voorbeeld_06() -> Result<()> {
+        let expr = r#"<math><msup><mi>sin</mi><mn>2</mn></msup><mi>x</mi><msup><mi>cos</mi><mn>2</mn></msup><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"sin^2 x cos^2 x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 7: Functienaam met een index na een variabele: een spatie ervoor.
+    #[test]
+    fn voorbeeld_07() -> Result<()> {
+        let expr = r#"<math><mi>a</mi><msub><mi>log</mi><mn>2</mn></msub><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"a log_2 x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 8: Functienaam na een variabele met een min ervoor: een spatie, dus niet "-asin x".
+    #[test]
+    fn voorbeeld_08() -> Result<()> {
+        let expr = r#"<math><mo>-</mo><mi>a</mi><mi>sin</mi><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"-a sin x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 9: Inverse hyperbolische functie: een spatie voor het argument.
+    #[test]
+    fn voorbeeld_09() -> Result<()> {
+        let expr = r#"<math><mi>arcsinh</mi><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"arcsinh x"#)?;
         return Ok(());
     }
 }

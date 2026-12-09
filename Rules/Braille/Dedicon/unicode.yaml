@@ -322,6 +322,7 @@
  - ")": [t: ")"]                             # 0x29 right parenthesis
  - ",": [t: ","]                             # 0x2c comma
  - ".": [t: "."]                             # 0x2e full stop
+ - "•": [t: "."]                             # 0x2022 bullet: the dot of a radical in chemistry ("Cl."), normally a full stop
  - ";": [t: ";"]                             # 0x3b semicolon
  - "<": [t: "<"]                             # 0x3c less-than sign
  - "=": [t: "="]                             # 0x3d equals sign

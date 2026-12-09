@@ -264,7 +264,7 @@
 #   "< 20 grC", "=ong 0 u", "--> 436^162"; not as the base of a script or label ("A-->^f B")
 #   Multiplication signs (MultiplicationSigns) at the start also get a space after them: "* 3 - 1"
 #   Exception: after a percent sign MathCAT reads "100 % - 7 %" as 100 % (-7) %, so the minus is the first child
-#   of a row after the "%"; it is binary all the same: "100% - 7%"
+#   of a row after the "%"; it is binary all the same: "100% - 7%"; the same after the bullet of a radical: "Cl. + O_3"
 # - Division signs (DivisionSlash) become "/" without spaces ("54/9"); a sub- or superscript before it gets
 #   parentheses from the script-before-slash rule ("(u_n)/v_n"), as in the mfrac rule
 # - Invisible operators stay invisible ("3x"); next to a fraction the space comes from the mfrac rule
@@ -282,7 +282,7 @@
     - if: "IsInDefinition(., 'Braille', 'AlwaysSpacing')"
       then: [t: "𝐰", x: "text()", t: "𝐰"]
     - else_if: "IsInDefinition(., 'Braille', 'AddSpacing') and following-sibling::* and
-                (preceding-sibling::* or parent::m:mrow/preceding-sibling::*[1][self::m:mo and (.='%' or .='‰')])"
+                (preceding-sibling::* or parent::m:mrow/preceding-sibling::*[1][self::m:mo and (.='%' or .='‰' or .='•')])"
       then: [t: "𝐰", x: "text()", t: "𝐰"]
     - else_if: "IsInDefinition(., 'Braille', 'SpaceAfter') or
                 ((IsInDefinition(., 'Braille', 'Relations') or IsInDefinition(., 'Braille', 'MultiplicationSigns')) and
@@ -323,16 +323,16 @@
 
 # Dedicon rule: a function name is separated by a space from its argument: "log x", "^g log a"
 # Before brackets cleanup removes the space again: "log(8)", "det(A)"
-# After a variable there is also a space before it: "a sin x"; after a number there is none: "2sin x" (as in "2sqrt(25)").
+#   Not before a brace, which can also start an accent ("sin {-->x"), so this rule leaves it out itself: "max{a, b}"
+# After a variable there is also a space before it: "a sin x", "-a sin x", "a cos^2 x"; after a number there is none: "2sin x" (as in "2sqrt(25)").
+# After another function with its argument too, unless that ends on a bracket: "2sin x cos x", "sin(x)cos(x)"
 #   MathCAT puts an invisible times between them
 #   and the function name with its argument in a row of its own: a INVISIBLE-TIMES (sin x)
 # The space after the name stays before a Greek letter or a minus sign: "sin ~a", "sin -x" (see Dedicon_cleanup in src/braille.rs)
 # Based on the named-functions rule in ../ASCIIMath/ASCIIMath_Rules.yaml (FunctionNames is in definitions.yaml),
 #   which only checks for a variable directly before the name and always writes a removable space after it
-# DISCUSSION: the Dedicon integral example writes "Intg{1/2 ~p..~p}sinxdx", i.e. "sinx" WITHOUT a space,
-#   while the logarithm examples write "log x" WITH a space. For now we chose a space after every function
-#   name ("sin x"); the expected output of that test was changed accordingly.
-#   To be confirmed with Dedicon (see tests/braille/Dedicon/website.rs, differentieren_en_integreren::integreren_voorbeeld_02).
+# Decided: a space after every function name, except before brackets. The Dedicon integral example on the website writes
+#   "sinx" without a space; that is not followed (see tests/braille/Dedicon/website.rs, integreren_voorbeeld_02).
 # A fraction as the whole argument always gets brackets (Dedicon): "^g log(a/b)", "sin((a + b)/c)" (see the mfrac rule)
 # Dedicon rule: a function name that is itself a script (not the base) of msub/msup/msubsup/mmultiscripts gets no
 #   spaces, also when it is the only child of an mrow there: "I_max", "v_max ^2"
@@ -350,15 +350,18 @@
   name: named-functions
   tag: [mi, mtext]
   match: "IsInDefinition(., 'Braille', 'FunctionNames')"
+  variables:
+  - Name: "(parent::m:msup | parent::m:msub | parent::m:msubsup | self::*[not(parent::m:msup or parent::m:msub or parent::m:msubsup)])"    # the name with its scripts
+  - Before: "($Name[preceding-sibling::*] | $Name[not(preceding-sibling::*)]/parent::m:mrow)/preceding-sibling::*[not(self::m:mo and .='\u2062')][1]"
   replace:
   - test:
-      if: "preceding-sibling::*[1][self::m:mi] or
-           (preceding-sibling::*[1][self::m:mo and .='\u2062'] and preceding-sibling::*[2][self::m:mi]) or
-           (not(preceding-sibling::*) and parent::m:mrow/preceding-sibling::*[1][self::m:mo and .='\u2062'] and
-            parent::m:mrow/preceding-sibling::*[2][self::m:mi])"
+      if: "$Before[self::m:mi or (self::m:mrow and *[last()][self::m:mi]) or
+                   (self::m:mrow and m:mo[.='\u2061'] and not(*[last()][self::m:mfrac or self::m:msqrt or self::m:mroot or IsBracketed(., '', '')]))]"
       then: [t: "𝐖"]
   - x: "text()"
-  - t: "𝐖"
+  - test:
+      if: "not(following-sibling::*[not(self::m:mo and .='\u2061')][1][IsBracketed(., '{', '}')])"
+      then: [t: "𝐖"]
 
 # Dedicon rule: variables are passed through literally
 -
