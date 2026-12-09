@@ -133,8 +133,8 @@
 
 # Dedicon symbols: general (algemene symbolen)
 # Temperatures get a space before the degree sign: "-14 grC" (as an angle after a number: "30 gr", see Dedicon_Rules.yaml)
- - "‰": [t: "𝐰%%𝐰"]                          # 0x2030 per mille sign, with a space before and after: "5 %%"
- - "°": [t: "gr"]                            # 0xb0 degree sign
+ - "‰": [t: "𝐰%%"]                          # 0x2030 per mille sign, with a space before: "5 %%"
+ - "°": [t: "𝐰gr"]                          # 0xb0 degree sign, with a space before: "30 gr", "x gr"
  - "℃": [t: "𝐰grC"]                         # 0x2103 degree celsius (MathCAT merges ° C into it)
  - "℉": [t: "𝐰grF"]                         # 0x2109 degree fahrenheit (MathCAT merges ° F into it)
  - "±": [t: "+-"]                            # 0xb1 plus-minus sign
@@ -215,6 +215,7 @@
  - "κ": [t: "~k"]                            # 0x3ba greek small letter kappa
  - "λ": [t: "~l"]                            # 0x3bb greek small letter lamda
  - "μ": [t: "~m"]                            # 0x3bc greek small letter mu
+ - "µ": [t: "~m"]                            # 0xb5 micro sign: the same as the Greek letter ("3 ~mm")
  - "ν": [t: "~n"]                            # 0x3bd greek small letter nu
  - "ξ": [t: "~x"]                            # 0x3be greek small letter xi
  - "ο": [t: "~o"]                            # 0x3bf greek small letter omicron

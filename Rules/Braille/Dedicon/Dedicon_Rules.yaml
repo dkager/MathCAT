@@ -236,6 +236,26 @@
   match: "."
   replace: [x: "*"]
 
+# Dedicon rule for a mark after a number or variable (MarksWithSpaceAfter, MarksWithSpaceAfterNumber): a space after it
+#   if something other than an operator follows: "3% x", "30 gr 15'", "3! 4!", "n! (n - 1)!"
+# Not before an operator, closing bracket, comma or division sign: those have their own spacing ("(30 gr)", "3%, 5%")
+# MathCAT makes a superscript of some marks (30° is an msup) and leaves others in a row (3%), so look from $Mark.
+# As in the mtext rule, what follows may also be found in a row around it.
+# MathCAT reads "3! x" as 3 INVISIBLE-TIMES (! x), so there the "!" is the first child of a row; it is a factorial all the same
+-
+  name: space-after-mark
+  tag: [mo, mi]
+  variables:
+  - Mark: "(parent::m:msup | self::*[not(parent::m:msup)])"    # the mark, or the msup that it is the superscript of
+  - After: "$Mark/ancestor-or-self::*[following-sibling::*][1]"    # nearest element with something after it
+  match: "(IsInDefinition(., 'Braille', 'MarksWithSpaceAfter') or
+           (IsInDefinition(., 'Braille', 'MarksWithSpaceAfterNumber') and preceding-sibling::*[1][self::m:mn])) and
+          (preceding-sibling::* or (.='!' and parent::m:mrow/preceding-sibling::*[1][self::m:mo and .='\u2062'])) and
+          (count($After | $Mark) = 1 or $After[self::m:mrow]) and $After[parent::m:mrow or parent::m:math] and
+          not($Mark/ancestor::*[not(self::m:mrow)][count(. | $After/descendant::*) = count($After/descendant::*)]) and
+          $After/following-sibling::*[not(self::m:mo and (.='\u2062' or .='\u2061'))][1][not(self::m:mo or *[1][self::m:mo and .='!'])]"
+  replace: [x: "text()", t: "𝐰"]
+
 # Dedicon rules for operators:
 # - AlwaysSpacing operators ("=") always get a space before and after them
 # - AddSpacing operators get a space before and after them
@@ -353,9 +373,10 @@
 #   (as the ms rule in ../ASCIIMath/ASCIIMath_Rules.yaml)
 # MathCAT strips leading and trailing whitespace from mtext during canonicalization, so the space
 # that the author put inside the mtext is lost; this rule adds it back.
-# Spaces inside the text are kept, also after a point: "opp. vloer" (see Dedicon_cleanup in src/braille.rs)
+# Spaces inside the text are kept, also next to a symbol: "opp. vloer", "20 % korting", "snelheid (max)"
+#   They are written as no-break spaces, because Dedicon_cleanup in src/braille.rs removes normal spaces next to symbols.
 # A side gets a space if the neighbour there is not another mtext (and not a bracket, as for fractions,
-#   and not a division sign: "30 km/u", "5 m/s^2").
+#   and not a division sign: "30 km/u", "5 m/s^2"), and there is no space before a comma: "3 m, 2 m".
 # As in the mfrac rule, the neighbour may also be found in a row around it (when the mtext is first or last in its row,
 #   also more than one row up): "x = 1 en y = 2" with "en y = 2" in a nested row.
 # The space before also applies when the mtext is the base of msup/msub/msubsup: "3 cm^3", also at the start of a
@@ -384,16 +405,16 @@
           if: "string(@lquote)!=''"
           then: [x: "@lquote"]
           else: [t: "\""]
-      - x: "text()"
+      - x: "translate(., ' ', '\u00A0')"
       - test:
           if: "string(@rquote)!=''"
           then: [x: "@rquote"]
           else: [t: "\""]
-      else: [x: "text()"]
+      else: [x: "translate(., ' ', '\u00A0')"]
   - test:
       if: "(count($After | .) = 1 or $After[self::m:mrow]) and $After[parent::m:mrow or parent::m:math] and
            not(ancestor::*[not(self::m:mrow)][count(. | $After/descendant::*) = count($After/descendant::*)]) and
-           $After/following-sibling::*[1][not(self::m:mtext or (self::m:mo and (IsInDefinition(., 'Braille', 'ClosingBrackets') or IsInDefinition(., 'Braille', 'DivisionSlash'))))]"
+           $After/following-sibling::*[1][not(self::m:mtext or (self::m:mo and (IsInDefinition(., 'Braille', 'ClosingBrackets') or IsInDefinition(., 'Braille', 'DivisionSlash') or IsInDefinition(., 'Braille', 'SpaceAfter'))))]"
       then: [t: "𝐰"]
 
 # Dedicon rule for marks over an expression: "{" mark expression, without a closing brace:
@@ -448,6 +469,7 @@
       replace: [t: "(", x: ".", t: ")"]
 
 # Dedicon rule for primes and degrees: written directly after the base, not as a superscript ("f'(x)")
+# The space before a degree sign is in unicode.yaml ("30 gr"), the space after it in the space-after-mark rule
 # Based on the pseudo-scripts rule in ../ASCIIMath/ASCIIMath_Rules.yaml
 -
   name: pseudo-scripts
@@ -455,9 +477,6 @@
   match: "*[2][translate(., \"'′″‴⁗°\", '')='']"
   replace:
   - x: "*[1]"
-  - test:
-      if: "*[1][self::m:mn] and starts-with(*[2], '°')"
-      then: [t: "𝐰"]
   - x: "*[2]"
 
 # Dedicon rule for a range on an expression in square brackets ("from ... to ..."): braces with ".." between the limits

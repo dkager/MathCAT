@@ -1462,11 +1462,12 @@ mod meetkunde {
         return Ok(());
     }
 
-    /// Voorbeeld 2: Hoekteken.
+    /// Voorbeeld 2: Hoekteken, met een invulplaats voor het gradenteken.
+    /// NOTE: the website has "...gr"; the space before "gr" is a deliberate choice, as after a number ("30 gr").
     #[test]
     fn voorbeeld_02() -> Result<()> {
         let expr = r#"<math display="inline"><mrow><mi mathvariant="normal">∠A</mi><mo>=</mo><mo>...</mo><mrow><mo>°</mo></mrow></mrow></math>"#;
-        test_braille("Dedicon", expr, r#"hoek A = ...gr"#)?;
+        test_braille("Dedicon", expr, r#"hoek A = ... gr"#)?;
         return Ok(());
     }
 
@@ -1540,6 +1541,78 @@ mod gradenteken {
     fn voorbeeld_05() -> Result<()> {
         let expr = r#"<math><mfenced open="(" close=")" separators=""><mo>=</mo><mn>90</mn><mo>°</mo></mfenced></math>"#;
         test_braille("Dedicon", expr, r#"(= 90 gr)"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 6: Hoek in graden, met het gradenteken als eenheid in mtext: dezelfde uitvoer als met mo.
+    #[test]
+    fn voorbeeld_06() -> Result<()> {
+        let expr = r#"<math><mn>30</mn><mtext>°</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"30 gr"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 7: Temperatuur met °C als eenheid in één mtext.
+    #[test]
+    fn voorbeeld_07() -> Result<()> {
+        let expr = r#"<math><mn>30</mn><mtext>°C</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"30 grC"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 8: Gradenteken na een letter: ook een spatie ervoor.
+    #[test]
+    fn voorbeeld_08() -> Result<()> {
+        let expr = r#"<math><mi>x</mi><mtext>°</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"x gr"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 9: Gradenteken gevolgd door een letter: een spatie erna.
+    #[test]
+    fn voorbeeld_09() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mtext>°</mtext><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"3 gr x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 10: Gradenteken in mo gevolgd door een letter: dezelfde uitvoer als met mtext.
+    #[test]
+    fn voorbeeld_10() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mo>°</mo><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"3 gr x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 11: Graden, minuten en seconden: een spatie tussen de delen.
+    #[test]
+    fn voorbeeld_11() -> Result<()> {
+        let expr = r#"<math><mn>30</mn><mtext>°</mtext><mn>15</mn><mo>′</mo><mn>20</mn><mo>″</mo></math>"#;
+        test_braille("Dedicon", expr, r#"30 gr 15' 20""#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 12: Geen extra spatie voor een komma of sluithaakje.
+    #[test]
+    fn voorbeeld_12() -> Result<()> {
+        let expr = r#"<math><mo>(</mo><mn>30</mn><mtext>°</mtext><mo>,</mo><mn>60</mn><mtext>°</mtext><mo>)</mo></math>"#;
+        test_braille("Dedicon", expr, r#"(30 gr, 60 gr)"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 13: Geen spatie naast een deelteken.
+    #[test]
+    fn voorbeeld_13() -> Result<()> {
+        let expr = r#"<math><mn>5</mn><mtext>J</mtext><mo>/</mo><mtext>°C</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"5 J/grC"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 14: Accent bij een afgeleide: geen spatie erna, anders dan bij minuten.
+    #[test]
+    fn voorbeeld_14() -> Result<()> {
+        let expr = r#"<math><msup><mi>f</mi><mo>′</mo></msup><mo>(</mo><mi>x</mi><mo>)</mo></math>"#;
+        test_braille("Dedicon", expr, r#"f'(x)"#)?;
         return Ok(());
     }
 }
@@ -1788,6 +1861,53 @@ mod statistiek {
     }
 }
 
+// Dedicon examples: faculteit
+mod faculteit {
+    use crate::common::*;
+    use anyhow::Result;
+
+    /// Voorbeeld 1: Faculteit gevolgd door een letter: een spatie erna.
+    /// MathCAT leest dit als 3 maal (! x); de uitvoer moet toch een faculteit zijn.
+    #[test]
+    fn voorbeeld_01() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mo>!</mo><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"3! x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 2: Product van faculteiten.
+    #[test]
+    fn voorbeeld_02() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mo>!</mo><mn>4</mn><mo>!</mo></math>"#;
+        test_braille("Dedicon", expr, r#"3! 4!"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 3: Faculteit voor een haakje: ook een spatie.
+    #[test]
+    fn voorbeeld_03() -> Result<()> {
+        let expr = r#"<math><mi>n</mi><mo>!</mo><mo>(</mo><mi>n</mi><mo>-</mo><mn>1</mn><mo>)</mo><mo>!</mo></math>"#;
+        test_braille("Dedicon", expr, r#"n! (n - 1)!"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 4: Faculteit naast een deelteken: geen spatie.
+    #[test]
+    fn voorbeeld_04() -> Result<()> {
+        let expr = r#"<math><mn>5</mn><mo>!</mo><mo>/</mo><mn>3</mn><mo>!</mo></math>"#;
+        test_braille("Dedicon", expr, r#"5!/3!"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 5: Dubbele faculteit: geen spatie tussen de uitroeptekens.
+    #[test]
+    fn voorbeeld_05() -> Result<()> {
+        let expr = r#"<math><mi>n</mi><mo>!</mo><mo>!</mo><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"n!! x"#)?;
+        return Ok(());
+    }
+}
+
 // Dedicon examples: procenten
 mod procenten {
     use crate::common::*;
@@ -1798,6 +1918,46 @@ mod procenten {
     fn voorbeeld_01() -> Result<()> {
         let expr = r#"<math><mrow><mn>100</mn><mo>%</mo><mo>-</mo><mn>7</mn><mo>%</mo></mrow></math>"#;
         test_braille("Dedicon", expr, r#"100% - 7%"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 2: Procentteken gevolgd door een letter: een spatie erna.
+    #[test]
+    fn voorbeeld_02() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mo>%</mo><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"3% x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 3: Procentteken in mtext: MathCAT maakt er een mo van, dus dezelfde uitvoer.
+    #[test]
+    fn voorbeeld_03() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mtext>%</mtext><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"3% x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 4: Procentteken voor een haakje: ook een spatie.
+    #[test]
+    fn voorbeeld_04() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mo>%</mo><mo>(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>)</mo></math>"#;
+        test_braille("Dedicon", expr, r#"3% (a + b)"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 5: Promilleteken: een spatie ervoor, en erna als er een letter volgt.
+    #[test]
+    fn voorbeeld_05() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mo>‰</mo><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"3 %% x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 6: Promilleteken voor een komma: geen spatie ertussen.
+    #[test]
+    fn voorbeeld_06() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mo>‰</mo><mo>,</mo><mn>2</mn><mo>‰</mo></math>"#;
+        test_braille("Dedicon", expr, r#"3 %%, 2 %%"#)?;
         return Ok(());
     }
 }

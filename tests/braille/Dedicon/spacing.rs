@@ -153,6 +153,22 @@ mod eenheid_in_mtext {
         test_braille("Dedicon", expr, r#"2,016 g mol^-1"#)?;
         return Ok(());
     }
+
+    /// Eenheid voor een komma: geen spatie ertussen.
+    #[test]
+    fn voor_komma() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mtext>m</mtext><mo>,</mo><mn>2</mn><mtext>m</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"3 m, 2 m"#)?;
+        return Ok(());
+    }
+
+    /// Het microteken µ (U+00B5) geeft dezelfde uitvoer als de Griekse letter μ (U+03BC).
+    #[test]
+    fn microteken() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mtext>µm</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"3 ~mm"#)?;
+        return Ok(());
+    }
 }
 
 /// Spatie aan het eind van de mn voor een eenheid in een mtext.
@@ -388,6 +404,60 @@ mod scheikunde_harde_spatie {
     fn reactievergelijking() -> Result<()> {
         let expr = r#"<math><mn>2&#xA0;</mn><msub><mi>H</mi><mn>2</mn></msub><mrow><mo>&#xA0;(</mo><mi>g</mi><mo>)</mo></mrow><mo>+</mo><msub><mi>O</mi><mn>2</mn></msub><mrow><mo>&#xA0;(</mo><mi>g</mi><mo>)</mo></mrow><mo>→</mo><mn>2&#xA0;</mn><msub><mi>H</mi><mn>2</mn></msub><mi>O</mi><mrow><mo>&#xA0;(</mo><mi>l</mi><mo>)</mo></mrow></math>"#;
         test_braille("Dedicon", expr, r#"2 H_2 (g) + O_2 (g) --> 2 H_2 O (l)"#)?;
+        return Ok(());
+    }
+}
+
+// Spaties binnen mtext: lopende tekst houdt de spaties uit de bron, ook naast een teken.
+mod spaties_in_tekst {
+    use crate::common::*;
+    use anyhow::Result;
+
+    /// Procentteken met een spatie aan beide kanten.
+    #[test]
+    fn procentteken() -> Result<()> {
+        let expr = r#"<math><mtext>20 % korting</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"20 % korting"#)?;
+        return Ok(());
+    }
+
+    /// Tekst die met een procentteken begint, na een getal: de spatie voor de mtext en de spatie in de tekst.
+    #[test]
+    fn procentteken_aan_het_begin() -> Result<()> {
+        let expr = r#"<math><mn>3</mn><mtext>% van</mtext><mn>50</mn></math>"#;
+        test_braille("Dedicon", expr, r#"3 % van 50"#)?;
+        return Ok(());
+    }
+
+    /// Tekst met een deel tussen haakjes.
+    #[test]
+    fn haakjes() -> Result<()> {
+        let expr = r#"<math><mtext>snelheid (max)</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"snelheid (max)"#)?;
+        return Ok(());
+    }
+
+    /// Ampersand tussen twee woorden.
+    #[test]
+    fn ampersand() -> Result<()> {
+        let expr = r#"<math><mtext>winst &amp; verlies</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"winst & verlies"#)?;
+        return Ok(());
+    }
+
+    /// Plusteken tussen twee woorden.
+    #[test]
+    fn plusteken() -> Result<()> {
+        let expr = r#"<math><mtext>winst + verlies</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"winst + verlies"#)?;
+        return Ok(());
+    }
+
+    /// Slash met spaties voor een woord dat met "gr" begint: het is geen gradenteken, dus de spatie blijft.
+    #[test]
+    fn slash_voor_gr() -> Result<()> {
+        let expr = r#"<math><mtext>prijs / gram</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"prijs / gram"#)?;
         return Ok(());
     }
 }
