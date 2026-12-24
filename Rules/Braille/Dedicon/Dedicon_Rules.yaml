@@ -749,8 +749,7 @@
       - t: "𝐖"    # end the script; cleanup removes it where not needed
 
 # Dedicon rule for enclosures (menclose: box, circle, strike-outs, radical, top, ...): only the content is written
-# NOTE: it is not known whether Dedicon uses or writes enclosures; the Dedicon website has no rules for them.
-#   This still needs to be investigated (for instance radical as "sqrt(...)" and top as an overbar "{-").
+# Dedicon does not use menclose, so there is no notation for it; this rule is only for MathML from other sources.
 -
   name: default
   tag: menclose

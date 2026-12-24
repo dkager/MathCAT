@@ -607,8 +607,8 @@ mod onbekende_elementen {
 }
 
 // Dedicon examples: menclose
-// NOTE: it is not known whether Dedicon uses or writes enclosures (the Dedicon website has no rules for them);
-// this still needs to be investigated. For now only the content is written, for every notation.
+// Dedicon does not use menclose, so there is no notation for it. In MathML from other sources only the content is
+// written, for every notation.
 mod menclose {
     use crate::common::*;
     use anyhow::Result;
