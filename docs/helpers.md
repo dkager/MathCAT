@@ -141,6 +141,8 @@ cargo test Languages::pt
 
 The first time, many tests will probably fail. That is normal.
 
+To find untested rules, filter the [YAML rule coverage report](https://github.com/daisy/MathCAT/blob/main/PythonScripts/audit_translations/README.md#yaml-rule-coverage) by your language and select **No match**.
+
 ### Understanding test failures
 
 A typical failure report will show something like this:
@@ -253,6 +255,25 @@ Likewise, the file `overview.yaml` is less critical than the others, because it 
 Your main task will be to locate all yaml key names `t:`, which correspond to text strings to be spoken. Lowercase `t:` means the text has not yet been translated. Verify (if the auto translation happens to be correct) or change the translation until you are happy with it. Once this is done, change it into a capital `T:` to indicate you have gone over it.
 
 The same procedure of capitalization applies to all instances of `ct:`, `ot:`, `tc:` `spell:`, `pronounce:` and `IfThenElse:`. However, these are far less frequent than `t:`.
+
+### Optional: word contractions in `definitions.yaml`
+
+Some languages contract adjacent words that usually come from **different** speech rules (so no single rule can join them). For example, Spanish needs “de el” → “del” and “a el” → “al”.
+
+You can list those pairs in your language’s `definitions.yaml` under `Contractions`:
+
+```yaml
+- Contractions: {
+    "de el": "del", "a el": "al"
+  }
+```
+
+MathCAT applies this map to the **final** spoken string (after rules and pauses are assembled). Only whole words separated by spaces are joined, so:
+
+* a pause or an SSML/bookmark tag between the words blocks the contraction
+* similar-looking text that is not those whole words is left alone (e.g. Spanish “de él” or “delta”)
+
+Languages without a `Contractions` entry are unchanged. The same mechanism can be used for other languages (e.g. Portuguese “de o” → “do”, French “de le” → “du”, Italian “di il” → “del”).
 
 ### Adapting or writing custom rules
 
@@ -488,6 +509,8 @@ The Swedish work also showed that source standards are not always strict enough 
 ### Testing Braille
 
 The basic idea is similar to TTS testing, but the tests check Braille Unicode instead of speech strings.
+
+The [YAML rule coverage report](https://github.com/daisy/MathCAT/blob/main/PythonScripts/audit_translations/README.md#yaml-rule-coverage) also lets you filter by braille code.
 
 A practical way to work is to write Rust tests with expected Braille output taken from the national standard or from agreed examples. Then run the tests, inspect failures, and refine the rules until the output matches.
 

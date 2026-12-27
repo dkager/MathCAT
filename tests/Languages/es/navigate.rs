@@ -23,6 +23,16 @@ fn assert_zoom_in(command: &str, mathml: &str, expected: &str) -> Result<()> {
 // --- Intents in NavigationParts (prefix, infix, function, silent; no postfix/nofix) ---
 
 #[test]
+fn overview_table_size() -> Result<()> {
+    // una etiqueta de fila (mlabeledtr) no es una columna
+    let expr = "<math><mtable><mlabeledtr><mtd><mtext>(1)</mtext></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mlabeledtr>\
+                <mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr></mtable></math>";
+    init_nav("es", expr)?;
+    assert_eq!(get_overview_text()?.split_whitespace().collect::<Vec<_>>().join(" "), "la tabla 2 por 2");
+    Ok(())
+}
+
+#[test]
 fn parts_prefix_logarithm_with_base() -> Result<()> {
     // Intent/general.yaml log-with-base → logarithm-with-base:prefix; parts "base"
     let expr = r#"
@@ -109,7 +119,7 @@ fn parts_silent_skip_super() -> Result<()> {
 
 #[test]
 fn no_parts_prefix_unary_minus() -> Result<()> {
-    // minus:prefix (Intent/general.yaml positive-or-negative) — silent "in"
+    // minus:prefix (Intent/general.yaml positive-or-negative) drops the "-": zoom in lands on it (issue #997)
     let expr = r#"
       <math>
         <mrow id="neg">
@@ -118,7 +128,7 @@ fn no_parts_prefix_unary_minus() -> Result<()> {
         </mrow>
       </math>
     "#;
-    assert_zoom_in("ZoomIn", expr, "acercar; b")
+    assert_zoom_in("ZoomIn", expr, "acercar; menos")
 }
 
 #[test]
@@ -282,7 +292,7 @@ fn zoom_in_all_babel_arc() -> Result<()> {
         <mrow><mi>arc</mi><mspace width="0.167em"/><mi>sen</mi></mrow><mspace width="0.167em"/><mi>x</mi>
       </math>
     "#;
-    assert_zoom_in("ZoomInAll", expr, "acercado al máximo; arc")
+    assert_zoom_in("ZoomInAll", expr, "acercado al máximo; arco seno")
 }
 
 #[test]

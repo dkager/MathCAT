@@ -4,7 +4,7 @@
 //! The variables defined are all the preferences and also variables set in speech rules via the `variables` keyword.
 //! The function defined here are:
 //! * `IsNode(node, kind)`:  returns true if the node matches the "kind".
-//!   Valid values are "leaf", "2D", "simple", "common_fraction", "trig_name".
+//!   Valid values are "leaf", "2D", "simple", "common_fraction", "trig_name", "silent" (says nothing: see `IsNode::is_silent`).
 //! * `ToOrdinal(number, fractional, plural)`: converts the number to an ordinal (e.g, third)
 //!   * `number` -- the number to translate, as a node or a numeric expression such as `sum(...)`
 //!   * `fractional` -- true if this is a fractional ordinal (e.g, "half")
@@ -26,12 +26,12 @@ use crate::definitions::{Definitions, SPEECH_DEFINITIONS, BRAILLE_DEFINITIONS};
 use lazy_regex::{lazy_regex, Lazy};
 use regex::Regex;
 use crate::pretty_print::mml_to_string;
-use std::{cell::{Ref, RefCell}, collections::HashMap};
+use std::{cell::RefCell, collections::HashMap};
 use log::debug;
 use std::thread::LocalKey;
 use phf::phf_set;
 use sxd_xpath_no_unsafe::function::Error as XPathError;
-use crate::canonicalize::{as_element, name, get_parent, MATHML_FROM_NAME_ATTR, LongDivLayout};
+use crate::canonicalize::{as_element, name, get_parent, get_possible_embellished_node, MATHML_FROM_NAME_ATTR, LongDivLayout};
 
 // useful utility functions
 // note: child of an element is a ChildOfElement, so sometimes it is useful to have parallel functions,
@@ -277,6 +277,35 @@ impl IsNode {
     pub fn is_modified(elem: Element) -> bool {
         return MATHML_MODIFIED_NODES.contains(as_str!(elem.attribute_value(MATHML_FROM_NAME_ATTR).unwrap_or(name(elem))));
     }
+
+    /// True if the element says nothing when it is navigated to: an invisible operator (U+2061-U+2064), a leaf that is
+    /// ':silent' or that is a silent literal (its name starts with '_', e.g., intent="_-"), or an mrow made of only those.
+    /// Note: in Enhanced mode, invisible times and invisible plus are spoken when moved to (see move-next-invisible).
+    pub fn is_silent(elem: Element) -> bool {
+        let children = elem.children();
+        if children.is_empty() || (children.len() == 1 && children[0].text().is_some()) {
+            return IsNode::is_invisible_operator(elem) ||
+                   name(elem).starts_with('_') ||
+                   elem.attribute_value(crate::infer_intent::INTENT_PROPERTY).is_some_and(|properties| properties.contains(":silent:"));
+        }
+        if name(elem) != "mrow" {
+            return false;
+        }
+        return children.iter().all(|child| child.element().is_none_or(IsNode::is_silent));    // not an element: whitespace
+    }
+
+    /// True if the element is an `mo` with only invisible operators (U+2061-U+2064) in it, or an `mtext` with those and spaces
+    /// (but not one with only spaces: that can be spoken, e.g., as an "empty" base)
+    fn is_invisible_operator(elem: Element) -> bool {
+        let is_mtext = name(elem) == "mtext";
+        if !is_mtext && name(elem) != "mo" {
+            return false;
+        }
+        let leaf_text = crate::canonicalize::as_text(elem);       // only called on leaves
+        let text = as_str!(leaf_text);
+        let is_invisible = |ch: char| ('\u{2061}'..='\u{2064}').contains(&ch);
+        return text.contains(is_invisible) && text.chars().all(|ch| is_invisible(ch) || (is_mtext && ch.is_whitespace()));
+    }
     }
 
 /// All MathML elements, including a few that get cleaned away
@@ -336,7 +365,7 @@ impl Function for IsNode {
         // FIX: there is some conflict problem with xpath errors and error-chain
         //                .chain_err(|e| format!("Second arg to is_leaf is not a string: {}", e.to_string()))?;
         match kind.as_str() {
-            "simple" | "leaf" | "common_fraction" | "2D" | "modified" | "scripted" | "mathml" => (), 
+            "simple" | "leaf" | "common_fraction" | "2D" | "modified" | "scripted" | "mathml" | "silent" => (), 
             _ => return Err( Error::Other { what: format!("Unknown argument value '{}' for IsNode",  kind.as_str()) } ),
         };
 
@@ -356,6 +385,7 @@ impl Function for IsNode {
                                 "modified" => IsNode::is_modified(e),
                                 "scripted" => IsNode::is_scripted(e),
                                 "mathml" => IsNode::is_mathml(e),
+                                "silent" => IsNode::is_silent(e),
                                 "common_fraction" => IsNode::is_common_fraction(e, usize::MAX, usize::MAX), 
                                 _        => true,       // can't happen due to check above
                             }    
@@ -564,7 +594,7 @@ impl ToOrdinal {
     }
 
 
-    fn hundreds_to_words(number: &[usize], words: &[Ref<Vec<String>>; 3]) -> Option<String> {
+    fn hundreds_to_words(number: &[usize], words: &[&Vec<String>; 3]) -> Option<String> {
         assert!( number.len() == 3 );
         return SPEECH_DEFINITIONS.with(|definitions| {
             let definitions = definitions.borrow();
@@ -735,16 +765,6 @@ struct BaseNode;
  * Returns the base of a scripted element (msub, msup, munder, ...), looking through nested scripts
  * @param(node)     -- the node whose base is wanted
  */
- impl BaseNode {
-    /// Find the base node by following the first child of scripted elements
-    /// The base node of a non scripted element is the element itself
-    fn base_node(mut node: Element) -> Element {
-        while IsNode::is_modified(node) {
-            node = as_element(node.children()[0]);
-        }
-        return node;
-    }
- }
  impl Function for BaseNode {
 
     fn evaluate<'d>(&self,
@@ -757,7 +777,7 @@ struct BaseNode;
         let node = validate_one_node(args.pop_nodeset()?, "BaseNode")?;
         if let Node::Element(e) = node {
             let mut node_set = Nodeset::new();
-            node_set.add(BaseNode::base_node(e));
+            node_set.add(get_possible_embellished_node(e));
             return Ok( Value::Nodeset(node_set) );
         } else {
             // xpath is something besides an element, so no match
@@ -854,8 +874,10 @@ impl IsBracketed {
             return false;
         }
 
-        let first_child = as_element(children[0]);
-        let last_child = as_element(children[children.len()-1]);
+        // a leaf (e.g., an intent with no arguments, such as intent='g' on an mrow) has a text child
+        let (Some(first_child), Some(last_child)) = (children[0].element(), children[n_children-1].element()) else {
+            return false;
+        };
         // debug!("first_child: {}", crate::pretty_print::mml_to_string(first_child));
         // debug!("last_child: {}", crate::pretty_print::mml_to_string(last_child));
         if (left.is_empty()  && (name(first_child) != "mo" || !is_fence(first_child))) ||
@@ -1004,13 +1026,26 @@ pub struct DefinitionValue;
 impl DefinitionValue {
     /// Returns the value associated with `key` in `set_name`. If `key` is not in `set_name`, an empty string is returned
     /// Returns an error if `set_name` is not defined
+    ///
+    /// An abbreviation keeps its periods in its text ("yd.", "m.p.h."; see canonicalize), so if `key` isn't found
+    /// and ends with a period, it is looked up again without its periods.
     pub fn definition_value(key: &str, defs: &'static LocalKey<RefCell<Definitions>>, set_name: &str) -> Result<String, Error> {
         return defs.with(|definitions| {
             if let Some(map) = definitions.borrow().get_hashmap(set_name) {
-                return Ok( match map.get(key) {
-                    None => "".to_string(),
-                    Some(str) => str.clone(),
-                });
+                if let Some(str) = map.get(key) {
+                    return Ok( str.clone() );
+                }
+                if key.len() > 1 && let Some(stripped) = key.strip_suffix('.') {
+                    let without_periods = stripped.replace('.', "");        // deal with "m.p.h."
+                    if !without_periods.is_empty() && let Some(str) = map.get(&without_periods) {
+                        return Ok( str.clone() );
+                    }
+                }
+                return Ok( "".to_string() );
+            }
+            // an empty dictionary in definitions.yaml is stored as an empty set: it has no values, so there is nothing to find
+            if definitions.borrow().get_hashset(set_name).is_some_and(|set| set.is_empty()) {
+                return Ok( "".to_string() );
             }
             return Err( Error::Other { what: format!("\n  DefinitionValue: '{set_name}' is not defined in definitions.yaml") } );
         });
@@ -1137,12 +1172,14 @@ impl EdgeNode {
         // first check to see if we have the special case of punctuation as last child of math/mrow element
         // it only matters if we are looking at the right edge
 
+        // something that says nothing (e.g., an invisible separator or something that is ':silent') isn't heard, so it doesn't count
+        let is_heard = |child: &ChildOfElement| child.element().is_some_and(|child| !IsNode::is_silent(child));
         // debug!("EdgeNode: there are {} preceding siblings",element.preceding_siblings().len() );
-        if use_left_side  && !element.preceding_siblings().is_empty() {// not at left side
+        if use_left_side  && element.preceding_siblings().iter().any(is_heard) {// not at left side
             return None;
         };
 
-        if !use_left_side && !element.following_siblings().is_empty() {  // not at right side
+        if !use_left_side && element.following_siblings().iter().any(is_heard) {  // not at right side
             // check for the special case that the parent is an mrow and the grandparent is <math> and we have punctuation
             let grandparent = get_parent(parent);
             let grandparent_name = grandparent.attribute_value(MATHML_FROM_NAME_ATTR).unwrap_or(name(grandparent));

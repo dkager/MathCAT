@@ -616,7 +616,7 @@ mod onbekende_elementen {
 
 // Dedicon examples: menclose
 // Dedicon does not use menclose, so there is no notation for it. In MathML from other sources only the content is
-// written, for every notation.
+// written, except for a bar above or below: MathCAT makes a mover or munder of that.
 mod menclose {
     use crate::common::*;
     use anyhow::Result;
@@ -638,10 +638,11 @@ mod menclose {
     }
 
     /// Voorbeeld 3: Streep erboven (top).
+    /// MathCAT zet een menclose met alleen een streep erboven om in een mover, dus de streep wordt geschreven.
     #[test]
     fn voorbeeld_03() -> Result<()> {
         let expr = r#"<math><mn>2</mn><mo>+</mo><menclose notation="top"><mi>x</mi><mo>+</mo><mn>1</mn></menclose></math>"#;
-        test_braille("Dedicon", expr, r#"2 + x + 1"#)?;
+        test_braille("Dedicon", expr, r#"2 + {-(x + 1)"#)?;
         return Ok(());
     }
 

@@ -843,4 +843,28 @@ mod haakjes_en_leestekens {
         test_braille("Dedicon", expr, r#"S(3 1/2, -1 1/4)"#)?;
         return Ok(());
     }
+
+    /// Voorbeeld 14: Functiewaarde van een kommagetal: de decimale komma is geen scheidingsteken, dus geen spatie erna.
+    #[test]
+    fn voorbeeld_14() -> Result<()> {
+        let expr = r#"<math><mi>g</mi><mfenced open="(" close=")"><mn>1,5</mn></mfenced><mo>=</mo><mn>7,125</mn></math>"#;
+        test_braille("Dedicon", expr, r#"g(1,5) = 7,125"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 15: Als voorbeeld 4, met een mrow om het gemengde getal: de komma in de mo is geen decimale komma.
+    #[test]
+    fn voorbeeld_15() -> Result<()> {
+        let expr = r#"<math><mi>C</mi><mfenced open="(" close=")" separators=""><mn>0</mn><mo>,</mo><mrow><mn>3</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></mfenced></math>"#;
+        test_braille("Dedicon", expr, r#"C(0, 3 1/2)"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 16: Als voorbeeld 15, met de komma in het attribuut separators in plaats van in een mo.
+    #[test]
+    fn voorbeeld_16() -> Result<()> {
+        let expr = r#"<math><mi>C</mi><mfenced open="(" close=")" separators=","><mn>0</mn><mrow><mn>3</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></mfenced></math>"#;
+        test_braille("Dedicon", expr, r#"C(0, 3 1/2)"#)?;
+        return Ok(());
+    }
 }

@@ -45,8 +45,15 @@
   - test:
     - if: "@data-roman-numeral" 
       then: [spell: "text()", pause: "short"]
-    - else_if: ".=1"   # un/una before a following unit/currency (OneBeforeUnit)
+    - else_if: ".='1'"   # un/una before a following unit/currency (OneBeforeUnit); text, so "01" keeps its zero
       then: [x: "OneForUnit(.)"]
+    # the decimal separator is said as a word ("1 coma 5"): voices read "1,5" with their own region's rules
+    # (es-MX voices say "uno a cinco"), so the number would depend on the voice
+    - else_if: "contains(., $DecimalSeparators) and DefinitionValue($DecimalSeparators, 'Speech', 'DecimalSeparatorWords') != ''"
+      then:
+      - x: "translate(substring-before(., $DecimalSeparators), $BlockSeparators, '')"
+      - x: "DefinitionValue($DecimalSeparators, 'Speech', 'DecimalSeparatorWords')"
+      - x: "translate(substring-after(., $DecimalSeparators), $BlockSeparators, '')"
       else: [x: "translate(., $BlockSeparators, '')"]  # remove digit block separators
 
 - name: default
@@ -145,13 +152,13 @@
       if: "$Verbosity!='Terse'"
       then: [OT: "la"]   # phrase("'the' root of x")
   - T: "raíz con índice" # phrase("the 'root with index' 3 of 5")
-  - x: "*[1]"
+  - x: "*[2]"            # the index is the second child of mroot
   - pause: short
   - T: "de"              # phrase("the root 'of' x")
-  - x: "*[2]"
+  - x: "*[1]"
   - pause: short
   - test:
-      if: "not(IsNode(*[2],'leaf'))"
+      if: "not(IsNode(*[1],'leaf'))"
       then: [T: "fin de raíz"] # phrase("root of x 'end root symbol'")
 
 
@@ -303,18 +310,26 @@
               - T: "preíndices"      # phrase(in this equation certain 'prescripts' apply)
               - pause: short
           prescript-sub:
-          - x: "$PreSubscript"
           - test:
-              if: "$Subscript[self::m:none]"
-              then: [T: "vacío"]
-              else: [x: "$Subscript"]
+              if: "not($Subscript[self::m:none] and count($Prescripts)=2)"   # one pair: no "none" (#1142)
+              then:
+              - x: "$PreSubscript"
+              - test:
+                  if: "$Subscript[self::m:none]"
+                  then: [T: "vacío"]
+                  else: [x: "$Subscript"]
           prescript-super:
-          - T: "y"      # phrase(10 is greater than 8 'and' less than 15)
-          - x: "$PreSuperscript"
           - test:
-              if: "$Superscript[self::m:none]"
-              then: [T: "vacío"]
-              else: [x: "$Superscript"]
+              if: "not(($Subscript[self::m:none] or $Superscript[self::m:none]) and count($Prescripts)=2)"
+              then: [T: "y"]      # phrase(10 is greater than 8 'and' less than 15)
+          - test:
+              if: "not($Superscript[self::m:none] and count($Prescripts)=2)"
+              then:
+              - x: "$PreSuperscript"
+              - test:
+                  if: "$Superscript[self::m:none]"
+                  then: [T: "vacío"]
+                  else: [x: "$Superscript"]
           - test:
               # Pause after each pair except the last when there are multiple pairs;
               # always pause after a single pair (matches prior default rule).
@@ -331,18 +346,26 @@
               - x: "count($Postscripts) div 2"
               - T: "índices"      # phrase(this material includes several 'postscripts')
               - pause: short
-          - x: "$PostSubscript"
           - test:
-              if: "$Subscript[self::m:none]"
-              then: [T: "vacío"]
-              else: [x: "$Subscript"]
+              if: "not($Subscript[self::m:none] and count($Postscripts)=2)"   # one pair: no "none" (#1142)
+              then:
+              - x: "$PostSubscript"
+              - test:
+                  if: "$Subscript[self::m:none]"
+                  then: [T: "vacío"]
+                  else: [x: "$Subscript"]
           postscript-super:
-          - T: "y"      # phrase(10 is greater than 8 'and' less than 15)
-          - x: "$PostSuperscript"
           - test:
-              if: "$Superscript[self::m:none]"
-              then: [T: "vacío"]
-              else: [x: "$Superscript"]
+              if: "not(($Subscript[self::m:none] or $Superscript[self::m:none]) and count($Postscripts)=2)"
+              then: [T: "y"]      # phrase(10 is greater than 8 'and' less than 15)
+          - test:
+              if: "not($Superscript[self::m:none] and count($Postscripts)=2)"
+              then:
+              - x: "$PostSuperscript"
+              - test:
+                  if: "$Superscript[self::m:none]"
+                  then: [T: "vacío"]
+                  else: [x: "$Superscript"]
 
 - name: default
   tag: [mtable, array]

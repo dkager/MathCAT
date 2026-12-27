@@ -85,6 +85,11 @@
  - "ª": [T: indikator ordinal feminin]           # 0xaa
  - "¬": [T: bukan]                               # 0xac
  - "«": [T: tanda kutip sudut ganda menunjuk ke kiri] # 0xab
+ - "¯":                                         # 0xaf
+    - test:
+        if: "ancestor::m:modified-variable and preceding-sibling::*[1][self::m:mi]"
+        then: [t: "bar"]
+        else: [t: "garis"]                      # (en: 'line')
  - "°": [T: "derajat"]                           # 0xb0
  - "±": [T: tambah kurang]                       # 0xb1
  - "²": [T: "dua"]                               # 0xb2
@@ -804,7 +809,7 @@
          if: "($Blind or $Verbosity!='Terse')"
          then: [T: huruf besar]
      - T: h
- - "ℎ": [T: konstanta planck]                    # 0x210e
+ - "ℎ": [spell: "'h'"]                    # 0x210e
  - "ℏ":                                          # 0x210f
      - test: 
          if: "($Verbosity='Terse')"
@@ -1266,7 +1271,6 @@
  - "−": [T: kurang]                              # 0x2212
  - "∓": [T: kurang tambah]                       # 0x2213
  - "∔": [T: titik tambah]                        # 0x2214
- - "∕": [T: dibagi dengan]                       # 0x2215
  - "∖": [T: set minus]                           # 0x2216
  - "∗": [T: kali]                                # 0x2217
  - "∘": [T: disusun dengan]                      # 0x2218
@@ -1448,7 +1452,10 @@
      - test: 
          if: "$Verbosity!='Terse'"
          then: [T: " "]
-     - T: tidak identik dengan
+     - test:
+         if: "parent::*/parent::m:modulo"     # "a ≡ b (mod n)" (see the "modulo" rule in Intent/general.yaml)
+         then: [t: "tidak kongruen dengan"]                   # (en: 'not congruent to')
+         else: [T: "tidak identik dengan"]
  - "≣":                                          # 0x2263
      - test: 
          if: "$Verbosity!='Terse'"
