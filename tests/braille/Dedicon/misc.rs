@@ -1273,6 +1273,30 @@ mod machten {
         test_braille("Dedicon", expr, r#"z^* w"#)?;
         return Ok(());
     }
+
+    /// Voorbeeld 13: Alle superscriptcijfers uit Unicode achter elkaar: samen één exponent.
+    #[test]
+    fn voorbeeld_13() -> Result<()> {
+        let expr = r#"<math><mtext>x⁰¹²³⁴⁵⁶⁷⁸⁹</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"x^0123456789"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 14: Superscriptmin met twee superscriptcijfers in een mn: samen één exponent, zonder haakjes.
+    #[test]
+    fn voorbeeld_14() -> Result<()> {
+        let expr = r#"<math><mn>10⁻¹²</mn></math>"#;
+        test_braille("Dedicon", expr, r#"10^-12"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 15: Superscriptcijfer met superscriptplus (lading van een ion): haakjes, net als bij msup.
+    #[test]
+    fn voorbeeld_15() -> Result<()> {
+        let expr = r#"<math><mi>Ca²⁺</mi></math>"#;
+        test_braille("Dedicon", expr, r#"Ca^(2+)"#)?;
+        return Ok(());
+    }
 }
 
 // Dedicon examples: mmultiscripts

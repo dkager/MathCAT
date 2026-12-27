@@ -160,13 +160,21 @@
  - "¥": [t: "yen"]                           # 0xa5 yen sign
  - "ƒ": [t: "f"]                             # 0x192 latin small letter f with hook (florin sign)
 
-# superscript digits: written as a power: "m^2", also on their own: "^3"
+# superscript digits and signs: written as a power: "m^2", also on their own: "^3"
 #   Canonicalize often makes them a superscript (msup), so the script rule writes a "^" as well;
 #   cleanup turns the repeated "^" into one (see Dedicon_cleanup in src/braille.rs)
+#   Cleanup also joins several of them into one exponent: "s⁻²" -> "s^-2", "10¹²" -> "10^12", "Ca²⁺" -> "Ca^(2+)"
+ - "⁰": [t: "^0"]                            # 0x2070 superscript zero
  - "¹": [t: "^1"]                            # 0xb9 superscript one
  - "²": [t: "^2"]                            # 0xb2 superscript two
  - "³": [t: "^3"]                            # 0xb3 superscript three
-# superscript minus: with the digit after it one power: "s⁻²" -> "s^-2" (Dedicon_cleanup in src/braille.rs joins them)
+ - "⁴": [t: "^4"]                            # 0x2074 superscript four
+ - "⁵": [t: "^5"]                            # 0x2075 superscript five
+ - "⁶": [t: "^6"]                            # 0x2076 superscript six
+ - "⁷": [t: "^7"]                            # 0x2077 superscript seven
+ - "⁸": [t: "^8"]                            # 0x2078 superscript eight
+ - "⁹": [t: "^9"]                            # 0x2079 superscript nine
+ - "⁺": [t: "^+"]                            # 0x207a superscript plus sign
  - "⁻": [t: "^-"]                            # 0x207b superscript minus
 
 # Dedicon symbols: calculus (analyse)
