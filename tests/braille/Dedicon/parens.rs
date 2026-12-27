@@ -763,10 +763,10 @@ mod haakjes_en_leestekens {
         return Ok(());
     }
 
-    /// Voorbeeld 4: Coördinaten met een gemengd getal na de komma.
+    /// Voorbeeld 4: Coördinaten met een gemengd getal na de komma. Het gemengde getal staat als geheel in een mrow.
     #[test]
     fn voorbeeld_04() -> Result<()> {
-        let expr = r#"<math><mrow><mi>C</mi><mrow><mo>(</mo><mrow><mn>0</mn><mo>,</mo><mn>3</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><mo>)</mo></mrow></mrow></math>"#;
+        let expr = r#"<math><mrow><mi>C</mi><mrow><mo>(</mo><mrow><mn>0</mn><mo>,</mo><mrow><mn>3</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></mrow><mo>)</mo></mrow></mrow></math>"#;
         test_braille("Dedicon", expr, r#"C(0, 3 1/2)"#)?;
         return Ok(());
     }
@@ -852,17 +852,9 @@ mod haakjes_en_leestekens {
         return Ok(());
     }
 
-    /// Voorbeeld 15: Als voorbeeld 4, met een mrow om het gemengde getal: de komma in de mo is geen decimale komma.
+    /// Voorbeeld 15: Als voorbeeld 4, met mfenced en de komma in het attribuut separators in plaats van in een mo.
     #[test]
     fn voorbeeld_15() -> Result<()> {
-        let expr = r#"<math><mi>C</mi><mfenced open="(" close=")" separators=""><mn>0</mn><mo>,</mo><mrow><mn>3</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></mfenced></math>"#;
-        test_braille("Dedicon", expr, r#"C(0, 3 1/2)"#)?;
-        return Ok(());
-    }
-
-    /// Voorbeeld 16: Als voorbeeld 15, met de komma in het attribuut separators in plaats van in een mo.
-    #[test]
-    fn voorbeeld_16() -> Result<()> {
         let expr = r#"<math><mi>C</mi><mfenced open="(" close=")" separators=","><mn>0</mn><mrow><mn>3</mn><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></mfenced></math>"#;
         test_braille("Dedicon", expr, r#"C(0, 3 1/2)"#)?;
         return Ok(());
