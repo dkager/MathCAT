@@ -166,6 +166,8 @@
  - "¹": [t: "^1"]                            # 0xb9 superscript one
  - "²": [t: "^2"]                            # 0xb2 superscript two
  - "³": [t: "^3"]                            # 0xb3 superscript three
+# superscript minus: with the digit after it one power: "s⁻²" -> "s^-2" (Dedicon_cleanup in src/braille.rs joins them)
+ - "⁻": [t: "^-"]                            # 0x207b superscript minus
 
 # Dedicon symbols: calculus (analyse)
  - "′": [t: "'"]                             # 0x2032 prime

@@ -3210,17 +3210,20 @@ fn ASCIIMath_cleanup(_pref_manager: Ref<PreferenceManager>, raw_braille: String)
 /// Directly after an opening bracket and before a closing bracket no space stays at all, also not a kept one:
 ///   "(= 90 gr)", "T(grC)"
 /// A degree sign directly after a division sign loses its own space before it: "J/grC" (not a word in text: "prijs / gram")
+/// A superscript minus and the superscript digit after it become one exponent: "s^-^2" -> "s^-2"
 /// A repeated "^" becomes one: a superscript digit (unicode.yaml "^3") in a superscript gives "^^3": "m^3"
 #[allow(non_snake_case)]
 fn Dedicon_cleanup(raw_braille: String) -> String {
     static REMOVE_SPACE_BEFORE_COMMA: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"𝐖+,").unwrap());
     static REPEATED_CARET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\^{2,}").unwrap());
+    static MINUS_IN_EXPONENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\^-\^(\d)").unwrap());
     static REMOVE_SPACE_AFTER_SLASH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"/𝐰gr([^a-z]|$)").unwrap());
     static REMOVE_SPACE_BEFORE_OP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(\w) +([^\w"~{-]|_)"#).unwrap());
     static REMOVE_SPACE_AFTER_OP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"([^\w^,;.)\]"]) +([\w~{])"#).unwrap());
     static REMOVE_SPACE_IN_BRACKETS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([(\[{]) +| +([)\]}])").unwrap());
     static COLLAPSE_SPACES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r" +").unwrap());
     let result = REPEATED_CARET.replace_all(&raw_braille, "^");
+    let result = MINUS_IN_EXPONENT.replace_all(&result, "^-$1");
     let result = REMOVE_SPACE_BEFORE_COMMA.replace_all(&result, ",");
     let result = REMOVE_SPACE_AFTER_SLASH.replace_all(&result, "/gr$1");
     let result = COLLAPSE_SPACES.replace_all(&result.replace('𝐖', " "), " ").to_string();

@@ -89,11 +89,11 @@ mod samengestelde_constructies {
         return Ok(());
     }
 
-    /// Voorbeeld 3: Deelstreep als losse operator tussen twee onderindexen: haakjes om de eerste index, geen spaties om de "/".
+    /// Voorbeeld 3: Deelstreep als losse operator tussen twee onderindexen: spaties om de "/", dus geen haakjes om de index.
     #[test]
     fn voorbeeld_03() -> Result<()> {
         let expr = r#"<math><msub><mi>u</mi><mi>n</mi></msub><mo>/</mo><msub><mi>v</mi><mi>n</mi></msub></math>"#;
-        test_braille("Dedicon", expr, r#"(u_n)/v_n"#)?;
+        test_braille("Dedicon", expr, r#"u_n / v_n"#)?;
         return Ok(());
     }
 
@@ -292,11 +292,19 @@ mod samengestelde_constructies {
         return Ok(());
     }
 
-    /// Voorbeeld 28: Min voor een macht voor een deelstreep (mo): haakjes om de macht, zoals bij een breuk.
+    /// Voorbeeld 28: Min voor een macht voor een deelstreep (mo): spaties om de "/", dus geen haakjes om de macht.
     #[test]
     fn voorbeeld_28() -> Result<()> {
         let expr = r#"<math><mrow><mo>-</mo><msup><mi>a</mi><mi>p</mi></msup><mo>/</mo><mi>q</mi></mrow></math>"#;
-        test_braille("Dedicon", expr, r#"-(a^p)/q"#)?;
+        test_braille("Dedicon", expr, r#"-a^p / q"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 30: Als voorbeeld 28, maar als breuk: haakjes om de teller.
+    #[test]
+    fn voorbeeld_30() -> Result<()> {
+        let expr = r#"<math><mfrac><mrow><mo>-</mo><msup><mi>a</mi><mi>p</mi></msup></mrow><mi>q</mi></mfrac></math>"#;
+        test_braille("Dedicon", expr, r#"(-a^p)/q"#)?;
         return Ok(());
     }
 
@@ -1296,11 +1304,11 @@ mod mmultiscripts {
         return Ok(());
     }
 
-    /// Voorbeeld 3: Deelstreep na een onderindex: haakjes om de index af te sluiten, zoals bij een breuk.
+    /// Voorbeeld 3: Deelstreep na een onderindex: spaties om de "/", dus geen haakjes om de index.
     #[test]
     fn voorbeeld_03() -> Result<()> {
         let expr = r#"<math><mmultiscripts><mi>x</mi><mi>n</mi><none/></mmultiscripts><mo>/</mo><mi>y</mi></math>"#;
-        test_braille("Dedicon", expr, r#"(x_n)/y"#)?;
+        test_braille("Dedicon", expr, r#"x_n / y"#)?;
         return Ok(());
     }
 
@@ -1600,11 +1608,12 @@ mod gradenteken {
         return Ok(());
     }
 
-    /// Voorbeeld 13: Geen spatie naast een deelteken.
+    /// Voorbeeld 13: Losse deelstreep (mo) tussen twee eenheden: spaties om de "/".
+    /// NOTE: volgens de specificatie hoort de eenheid als geheel in één mtext, zie voorbeeld 15.
     #[test]
     fn voorbeeld_13() -> Result<()> {
         let expr = r#"<math><mn>5</mn><mtext>J</mtext><mo>/</mo><mtext>°C</mtext></math>"#;
-        test_braille("Dedicon", expr, r#"5 J/grC"#)?;
+        test_braille("Dedicon", expr, r#"5 J / grC"#)?;
         return Ok(());
     }
 
@@ -1613,6 +1622,14 @@ mod gradenteken {
     fn voorbeeld_14() -> Result<()> {
         let expr = r#"<math><msup><mi>f</mi><mo>′</mo></msup><mo>(</mo><mi>x</mi><mo>)</mo></math>"#;
         test_braille("Dedicon", expr, r#"f'(x)"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 15: Samengestelde eenheid met een gradenteken in één mtext: geen spatie na de "/".
+    #[test]
+    fn voorbeeld_15() -> Result<()> {
+        let expr = r#"<math><mn>5</mn><mtext>J/°C</mtext></math>"#;
+        test_braille("Dedicon", expr, r#"5 J/grC"#)?;
         return Ok(());
     }
 }
@@ -1737,6 +1754,22 @@ mod relatietekens {
     fn voorbeeld_14() -> Result<()> {
         let expr = r#"<math><mo>-</mo><mn>3</mn></math>"#;
         test_braille("Dedicon", expr, r#"-3"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 15: Deelstreep aan het begin, als stap "deel door 3": een spatie erna, net als bij een maalteken.
+    #[test]
+    fn voorbeeld_15() -> Result<()> {
+        let expr = r#"<math><mo>/</mo><mn>3</mn></math>"#;
+        test_braille("Dedicon", expr, r#"/ 3"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 16: Dubbele punt aan het begin, als stap "deel door 3": een spatie erna.
+    #[test]
+    fn voorbeeld_16() -> Result<()> {
+        let expr = r#"<math><mo>:</mo><mn>3</mn></math>"#;
+        test_braille("Dedicon", expr, r#": 3"#)?;
         return Ok(());
     }
 }
@@ -1969,11 +2002,11 @@ mod faculteit {
         return Ok(());
     }
 
-    /// Voorbeeld 4: Faculteit naast een deelteken: geen spatie.
+    /// Voorbeeld 4: Faculteit naast een deelteken: spaties om de "/".
     #[test]
     fn voorbeeld_04() -> Result<()> {
         let expr = r#"<math><mn>5</mn><mo>!</mo><mo>/</mo><mn>3</mn><mo>!</mo></math>"#;
-        test_braille("Dedicon", expr, r#"5!/3!"#)?;
+        test_braille("Dedicon", expr, r#"5! / 3!"#)?;
         return Ok(());
     }
 
@@ -1982,6 +2015,14 @@ mod faculteit {
     fn voorbeeld_05() -> Result<()> {
         let expr = r#"<math><mi>n</mi><mo>!</mo><mo>!</mo><mi>x</mi></math>"#;
         test_braille("Dedicon", expr, r#"n!! x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 6: Als voorbeeld 4, maar als breuk: haakjes om de teller en de noemer.
+    #[test]
+    fn voorbeeld_06() -> Result<()> {
+        let expr = r#"<math><mfrac><mrow><mn>5</mn><mo>!</mo></mrow><mrow><mn>3</mn><mo>!</mo></mrow></mfrac></math>"#;
+        test_braille("Dedicon", expr, r#"(5!)/(3!)"#)?;
         return Ok(());
     }
 }

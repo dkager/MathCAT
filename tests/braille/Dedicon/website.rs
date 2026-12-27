@@ -27,10 +27,12 @@ mod breuken {
     }
 
     /// Voorbeeld 3: Deling met de schuine streep.
+    /// NOTE: the specification has changed: a division sign from the source gets spaces, only a fraction (mfrac) has
+    /// none. The website still writes "54/9 = 6" and must be updated.
     #[test]
     fn voorbeeld_03() -> Result<()> {
         let expr = r#"<math><mn>54</mn> <mo>/</mo> <mn>9</mn> <mo>=</mo> <mn>6</mn></math>"#;
-        test_braille("Dedicon", expr, r#"54/9 = 6"#)?;
+        test_braille("Dedicon", expr, r#"54 / 9 = 6"#)?;
         return Ok(());
     }
 
@@ -43,10 +45,12 @@ mod breuken {
     }
 
     /// Voorbeeld 5: Deling met het deelteken.
+    /// NOTE: the specification has changed: a division sign from the source gets spaces, only a fraction (mfrac) has
+    /// none. The website still writes "54/9 = 6" and must be updated.
     #[test]
     fn voorbeeld_05() -> Result<()> {
         let expr = r#"<math><mn>54</mn> <mo>÷</mo> <mn>9</mn> <mo>=</mo> <mn>6</mn></math>"#;
-        test_braille("Dedicon", expr, r#"54/9 = 6"#)?;
+        test_braille("Dedicon", expr, r#"54 / 9 = 6"#)?;
         return Ok(());
     }
 
@@ -59,10 +63,12 @@ mod breuken {
     }
 
     /// Voorbeeld 7: Verschillende schrijfwijzen voor een half.
+    /// NOTE: the specification has changed: a division sign from the source gets spaces, only a fraction (mfrac) has
+    /// none. The website still writes "1/2 en 1/2 en 1/2" and must be updated.
     #[test]
     fn voorbeeld_07() -> Result<()> {
         let expr = r#"<math><mrow><mfrac><mn>1</mn> <mn>2</mn> </mfrac></mrow><mtext>en </mtext><mrow><mn>1</mn> <mo>/</mo> <mn>2</mn> </mrow><mtext>en </mtext><mrow><mn>½</mn></mrow></math>"#;
-        test_braille("Dedicon", expr, r#"1/2 en 1/2 en 1/2"#)?;
+        test_braille("Dedicon", expr, r#"1/2 en 1 / 2 en 1/2"#)?;
         return Ok(());
     }
 

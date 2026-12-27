@@ -10,13 +10,13 @@
 
 # Operators that get a space before and after them when used between two terms (see the mo rule in Dedicon_Rules.yaml)
 # Based on AddSpacing in ../ASCIIMath/definitions.yaml; extend this list as more Dedicon rules become known
-# The colon (also as ratio U+2236) gets spaces around it ("54 : 9"), unlike the slash ("54/9")
+# Division signs too: "54 : 9", "54 / 9"; a fraction (mfrac) is written without spaces: "54/9"
 # Relations, logic, arrows and set operators follow the Dedicon examples: "P of (Q en R)", "n --> inf",
 # "{2} deelverz {1, 2, 3}", "2 element Z"
 - AddSpacing: {
     "+", "-", "−", "–", "±", "⊕", "⊖", "⊗",
     "*", "×", "·", "⋅", "∗",
-    ":", "∶",
+    ":", "∶", "/", "÷", "∕",
     "<", ">", "≤", "≥", "≮", "≯", "≠", "≈", "≉", "≙", "≅", "≡", "∝",
     "∧", "∨", "⊻", "→", "↔", "←", "↑", "↓", "↕", "⇐", "⇒", "⇔",
     "⟵", "⟶", "⟷", "⟸", "⟹", "⟺",
@@ -26,7 +26,7 @@
 
 # Relations (a subset of AddSpacing): at the start of a formula, when the left side is in the text before it, they
 # get a space after them, as "=" does: "= 1,221", "< 20 grC", "=ong 0 u", "--> 436^162" (see the mo rule in Dedicon_Rules.yaml).
-# Multiplication signs get that space too (see MultiplicationSigns); not other operators: "-3" at the start can be
+# Multiplication and division signs get that space too (see MultiplicationSigns and DivisionSigns); not other operators: "-3" at the start can be
 # a number or a step "subtract 3"
 - Relations: {
     "<", ">", "≤", "≥", "≮", "≯", "≠", "≈", "≉", "≙", "≅", "≡", "∝",
@@ -109,8 +109,8 @@
     ")", "]", "}",
   }
 
-# Division signs written as "/" -- in principle without spaces
-# A sub- or superscript before it gets parentheses to end it, e.g. "(u_n)/v_n" (see the script-before-slash and mfrac rules)
-- DivisionSlash: {
-    "/", "÷", "∕",
+# Division signs (a subset of AddSpacing): at the start of a formula, as a step "divide by 3", they get a space after
+# them, as multiplication signs do: "/ 3", ": 3" (see the mo rule in Dedicon_Rules.yaml)
+- DivisionSigns: {
+    ":", "∶", "/", "÷", "∕",
   }
