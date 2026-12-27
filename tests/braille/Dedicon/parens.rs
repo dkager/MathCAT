@@ -859,4 +859,12 @@ mod haakjes_en_leestekens {
         test_braille("Dedicon", expr, r#"C(0, 3 1/2)"#)?;
         return Ok(());
     }
+
+    /// Voorbeeld 16: Coördinaten met een kommagetal en een geheel getal: de komma in de mo is een scheidingsteken, dus met spatie erna.
+    #[test]
+    fn voorbeeld_16() -> Result<()> {
+        let expr = r#"<math><mi>P</mi><mo>(</mo><mn>1,5</mn><mo>,</mo><mn>3</mn><mo>)</mo></math>"#;
+        test_braille("Dedicon", expr, r#"P(1,5, 3)"#)?;
+        return Ok(());
+    }
 }
