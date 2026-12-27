@@ -525,3 +525,98 @@ mod scheikunde_radicaal {
         return Ok(());
     }
 }
+
+// Scheikunde: een binding in een structuurformule is een mo met lspace="0" en rspace="0" en krijgt geen spaties.
+// Zonder deze attributen is het teken een gewone operator (min, isgelijk, identiek, dubbele punt) met spaties.
+// De formules komen uit het scheikundeboek; daar staan de bindingen nog in een mi.
+mod scheikunde_bindingen {
+    use crate::common::*;
+    use anyhow::Result;
+
+    /// Enkele binding.
+    #[test]
+    fn enkele_binding() -> Result<()> {
+        let expr = r#"<math><mi>H</mi><mo lspace="0" rspace="0">-</mo><mi>H</mi></math>"#;
+        test_braille("Dedicon", expr, r#"H-H"#)?;
+        return Ok(());
+    }
+
+    /// Enkele binding na een index: de binding sluit de index af, dus geen spatie.
+    #[test]
+    fn enkele_binding_na_index() -> Result<()> {
+        let expr = r#"<math><msub><mi>CH</mi><mn>3</mn></msub><mo lspace="0" rspace="0">-</mo><msub><mi>CH</mi><mn>2</mn></msub><mo lspace="0" rspace="0">-</mo><msub><mi>NH</mi><mn>2</mn></msub></math>"#;
+        test_braille("Dedicon", expr, r#"CH_3-CH_2-NH_2"#)?;
+        return Ok(());
+    }
+
+    /// Dubbele binding.
+    #[test]
+    fn dubbele_binding() -> Result<()> {
+        let expr = r#"<math><mi>O</mi><mo lspace="0" rspace="0">=</mo><mi>O</mi></math>"#;
+        test_braille("Dedicon", expr, r#"O=O"#)?;
+        return Ok(());
+    }
+
+    /// Drievoudige binding.
+    #[test]
+    fn drievoudige_binding() -> Result<()> {
+        let expr = r#"<math><mi>N</mi><mo lspace="0" rspace="0">≡</mo><mi>N</mi></math>"#;
+        test_braille("Dedicon", expr, r#"N==N"#)?;
+        return Ok(());
+    }
+
+    /// Enkele en drievoudige bindingen in één formule.
+    #[test]
+    fn enkele_en_drievoudige_binding() -> Result<()> {
+        let expr = r#"<math><msub><mi>CH</mi><mn>3</mn></msub><mo lspace="0" rspace="0">-</mo><mi>C</mi><mo lspace="0" rspace="0">≡</mo><mi>C</mi><mo lspace="0" rspace="0">-</mo><msub><mi>CH</mi><mn>3</mn></msub></math>"#;
+        test_braille("Dedicon", expr, r#"CH_3-C==C-CH_3"#)?;
+        return Ok(());
+    }
+
+    /// Structuurformule tussen haakjes (herhalende eenheid van een polymeer).
+    #[test]
+    fn bindingen_tussen_haakjes() -> Result<()> {
+        let expr = r#"<math><mo>(</mo><mi>N</mi><mo lspace="0" rspace="0">≡</mo><mi>C</mi><mo lspace="0" rspace="0">-</mo><msub><mi>CH</mi><mn>2</mn></msub><mo lspace="0" rspace="0">-</mo><msub><mi>CH</mi><mn>2</mn></msub><mo lspace="0" rspace="0">-</mo><mi>C</mi><mo lspace="0" rspace="0">≡</mo><mi>N</mi><mo>)</mo></math>"#;
+        test_braille("Dedicon", expr, r#"(N==C-CH_2-CH_2-C==N)"#)?;
+        return Ok(());
+    }
+
+    /// Bindend elektronenpaar als dubbele punt, met partiële ladingen.
+    #[test]
+    fn elektronenpaar() -> Result<()> {
+        let expr = r#"<math><mmultiscripts><mi>H</mi><mprescripts/><none/><mrow><mi>δ</mi><mo>+</mo></mrow></mmultiscripts><mo lspace="0" rspace="0">:</mo><msup><mi>Cl</mi><mrow><mi>δ</mi><mo>-</mo></mrow></msup></math>"#;
+        test_braille("Dedicon", expr, r#"^(~d+) H:Cl^(~d-)"#)?;
+        return Ok(());
+    }
+
+    /// Dezelfde tekens zonder lspace en rspace zijn gewone operatoren: wel spaties.
+    #[test]
+    fn zonder_attributen() -> Result<()> {
+        let expr = r#"<math><mi>H</mi><mo>-</mo><mi>C</mi><mo>≡</mo><mi>C</mi><mo>-</mo><mi>H</mi></math>"#;
+        test_braille("Dedicon", expr, r#"H - C == C - H"#)?;
+        return Ok(());
+    }
+}
+
+// Scheikunde: een partiële lading (een atoom dat een klein beetje geladen is) staat in een mrow, met δ in een mi en het
+// teken in een mo. Door de mrow is het teken geen optelling of aftrekking, dus er komt geen spatie voor.
+mod scheikunde_partiele_lading {
+    use crate::common::*;
+    use anyhow::Result;
+
+    /// Partiële ladingen in een zin: geen spatie voor het teken, ook als er iets op volgt.
+    #[test]
+    fn los_in_tekst() -> Result<()> {
+        let expr = r#"<math><mrow><mi>δ</mi><mo>+</mo></mrow><mtext>en</mtext><mrow><mi>δ</mi><mo>-</mo></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"~d+ en ~d-"#)?;
+        return Ok(());
+    }
+
+    /// Partiële lading als bovenindex.
+    #[test]
+    fn als_bovenindex() -> Result<()> {
+        let expr = r#"<math><msup><mi>H</mi><mrow><mi>δ</mi><mo>+</mo></mrow></msup></math>"#;
+        test_braille("Dedicon", expr, r#"H^(~d+)"#)?;
+        return Ok(());
+    }
+}

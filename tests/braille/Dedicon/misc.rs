@@ -1748,11 +1748,12 @@ mod relatietekens {
         return Ok(());
     }
 
-    /// Voorbeeld 9: Drievoudige binding in een structuurformule, met ≡ en de bindingen in een <mi> (uit het scheikundeboek).
+    /// Voorbeeld 9: Drievoudige binding in een structuurformule, met de bindingen in een mo zonder ruimte eromheen: geen spaties
+    /// (uit het scheikundeboek). Zie ook spacing.rs, module scheikunde_bindingen.
     #[test]
     fn voorbeeld_09() -> Result<()> {
-        let expr = r#"<math><mi>H</mi><mi>-</mi><mi>C</mi><mi>≡</mi><mi>C</mi><mi>-</mi><mi>H</mi></math>"#;
-        test_braille("Dedicon", expr, r#"H - C == C - H"#)?;
+        let expr = r#"<math><mi>H</mi><mo lspace="0" rspace="0">-</mo><mi>C</mi><mo lspace="0" rspace="0">≡</mo><mi>C</mi><mo lspace="0" rspace="0">-</mo><mi>H</mi></math>"#;
+        test_braille("Dedicon", expr, r#"H-C==C-H"#)?;
         return Ok(());
     }
 
@@ -2008,6 +2009,31 @@ mod functienamen {
     fn voorbeeld_09() -> Result<()> {
         let expr = r#"<math><mi>arcsinh</mi><mi>x</mi></math>"#;
         test_braille("Dedicon", expr, r#"arcsinh x"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 10: Functienaam voor een vierkant haakje (pOH, uit het scheikundeboek): geen spatie, net als voor "(".
+    /// In het boek staat na de functienaam nog een <mo> met alleen een harde spatie; dat staat de specificatie niet toe.
+    #[test]
+    fn voorbeeld_10() -> Result<()> {
+        let expr = r#"<math><mi>pOH</mi><mo>=</mo><mo>-</mo><mi>log</mi><mrow><mo>[</mo><msup><mi>OH</mi><mo>-</mo></msup><mo>]</mo></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"pOH = -log[OH^-]"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 11: Functienaam met een harde spatie erachter, voor een haakje: de harde spatie blijft staan.
+    #[test]
+    fn voorbeeld_11() -> Result<()> {
+        let expr = r#"<math><mi>pOH</mi><mo>=</mo><mo>-</mo><mi>log&#xA0;</mi><mrow><mo>[</mo><msup><mi>OH</mi><mo>-</mo></msup><mo>]</mo></mrow></math>"#;
+        test_braille("Dedicon", expr, r#"pOH = -log [OH^-]"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 12: Functienaam met een harde spatie erachter, na een variabele: ook een spatie ervoor.
+    #[test]
+    fn voorbeeld_12() -> Result<()> {
+        let expr = r#"<math><mn>2</mn><mi>a</mi><mi>log&#xA0;</mi><mi>x</mi></math>"#;
+        test_braille("Dedicon", expr, r#"2a log x"#)?;
         return Ok(());
     }
 }
