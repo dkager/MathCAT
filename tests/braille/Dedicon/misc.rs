@@ -1085,6 +1085,22 @@ mod breuken {
         test_braille("Dedicon", expr, r#"sin((a + b)/c)"#)?;
         return Ok(());
     }
+
+    /// Voorbeeld 12: Breuk voor een macht van een som tussen haakjes (parabool): een spatie voor het haakje.
+    #[test]
+    fn voorbeeld_12() -> Result<()> {
+        let expr = r#"<math><mi>y</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mi>x</mi><mo>-</mo><mn>6</mn><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>3</mn></math>"#;
+        test_braille("Dedicon", expr, r#"y = 1/2 (x - 6)^2 + 3"#)?;
+        return Ok(());
+    }
+
+    /// Voorbeeld 13: Gemengd getal voor een haakje: een spatie na het hele getal en een spatie voor het haakje.
+    #[test]
+    fn voorbeeld_13() -> Result<()> {
+        let expr = r#"<math><mi>y</mi><mo>=</mo><mn>1</mn><mfrac><mn>1</mn><mn>5</mn></mfrac><mo>(</mo><mi>x</mi><mo>-</mo><mn>1</mn><mo>)</mo></math>"#;
+        test_braille("Dedicon", expr, r#"y = 1 1/5 (x - 1)"#)?;
+        return Ok(());
+    }
 }
 
 // Dedicon examples: wortels
